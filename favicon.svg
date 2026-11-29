@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Official Xandy">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0d1017"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#d9b26a" stroke-opacity="0.55" stroke-width="2.5"/>
+  <g stroke="#d9b26a" stroke-width="8" stroke-linecap="round">
+    <line x1="21.5" y1="21.5" x2="42.5" y2="42.5"/>
+    <line x1="42.5" y1="21.5" x2="21.5" y2="42.5"/>
+  </g>
+</svg>

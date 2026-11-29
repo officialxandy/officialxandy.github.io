@@ -1,3 +1,5 @@
+# OFFICIAL XANDY — robots.txt
+# Allow all crawlers, advertise the sitemap.
 User-agent: *
 Allow: /
 
