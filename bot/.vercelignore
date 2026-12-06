@@ -1,0 +1,8 @@
+test/
+scripts/
+data/dev-store.json
+data/*.bak
+.env
+.env.*
+!.env.example
+*.log

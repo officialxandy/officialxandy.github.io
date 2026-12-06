@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store · OFFICIAL XANDY</title>
+<meta name="description" content="Digital products from OFFICIAL XANDY — delivered instantly inside Telegram. Pay with Stars, card or bank transfer.">
+<meta name="theme-color" content="#0b0b0f">
+<style>
+  :root{
+    --ink:#0b0b0f; --panel:#14141b; --line:#2a2a36; --ivory:#f4f1ea;
+    --muted:#a9a7b0; --gold:#d8b25c; --gold-soft:#f0d79b;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:
+      radial-gradient(1100px 600px at 80% -10%, #241d10 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, #151a24 0%, transparent 55%),
+      var(--ink);
+    color:var(--ivory);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold-soft)}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:64px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.18em;font-size:.78rem;text-transform:uppercase}
+  .brand span.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 15px var(--gold)}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#171308;text-decoration:none;
+    font-weight:700;padding:13px 20px;border-radius:999px;transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .cta:hover{transform:translateY(-1px);box-shadow:0 12px 30px -12px rgba(216,178,92,.7)}
+  .hero{max-width:720px}
+  .eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.7rem;font-weight:700;margin-bottom:14px}
+  h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;margin:0 0 18px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--gold-soft)}
+  .lede{color:var(--muted);font-size:1.06rem;max-width:56ch;margin:0 0 28px}
+  .pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .pill{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:7px 14px;font-size:.82rem;color:var(--muted)}
+  .pill b{color:var(--ivory)}
+  h2.section{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:68px 0 20px;font-weight:700}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .card:hover{border-color:#453a24;transform:translateY(-2px)}
+  .card .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .emoji{font-size:1.6rem}
+  .badge{font-size:.62rem;letter-spacing:.14em;font-weight:800;color:#171308;background:var(--gold);padding:5px 9px;border-radius:6px}
+  .card h3{margin:0;font-size:1.16rem;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:.94rem}
+  .price{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+  .price b{font-size:1.35rem;letter-spacing:-.02em}
+  .price small{color:var(--muted)}
+  .counter{margin-top:52px;border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.02)}
+  .counter p{margin:0;color:var(--muted);max-width:46ch}
+  footer{margin-top:72px;padding-top:26px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+  .skeleton{height:16px;border-radius:6px;background:linear-gradient(90deg,#1b1b24,#242430,#1b1b24);background-size:200% 100%;animation:shim 1.2s infinite}
+  @keyframes shim{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span> OFFICIAL XANDY · STORE</div>
+    <a class="cta" id="headerCta" href="https://t.me" target="_blank" rel="noopener">Open in Telegram</a>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Digital products · instant delivery</div>
+    <h1>Buy inside Telegram.<br><em>Access unlocks in seconds.</em></h1>
+    <p class="lede">
+      Templates, prompt libraries and strategy sessions from Official Xandy — delivered straight to your
+      chat the moment payment clears. Pay with Telegram Stars, card, or Nigerian bank transfer.
+    </p>
+    <div class="pills" id="pills">
+      <span class="pill">⚡ <b>Instant</b> delivery</span>
+      <span class="pill">⭐ Telegram <b>Stars</b></span>
+      <span class="pill">💳 Card & bank transfer</span>
+      <span class="pill">🎁 Earn <b>20%</b> referrals</span>
+    </div>
+  </section>
+
+  <h2 class="section">Products</h2>
+  <div class="grid" id="shop">
+    <div class="card"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:75%"></div><div class="skeleton" style="width:55%"></div></div>
+    <div class="card"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:75%"></div><div class="skeleton" style="width:55%"></div></div>
+    <div class="card"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:75%"></div><div class="skeleton" style="width:55%"></div></div>
+  </div>
+
+  <div class="counter">
+    <div>
+      <div style="font-weight:700;margin-bottom:6px">🎁 Know someone who needs this?</div>
+      <p>Share the bot — you earn a commission on every first purchase made through your link.</p>
+    </div>
+    <a class="cta" id="referCta" href="https://t.me" target="_blank" rel="noopener">Get my link</a>
+  </div>
+
+  <footer>
+    <span>© <span id="year"></span> OFFICIAL XANDY — Francis Chinonso Ikedinobi</span>
+    <span><a href="https://officialxandy.github.io">officialxandy.github.io</a> · <a href="https://officialxandy.github.io/contact.html">Contact</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var year = document.getElementById('year');
+  year.textContent = new Date().getFullYear();
+
+  var money = function (label) { return label; };
+
+  fetch('api/store-config', { headers: { accept: 'application/json' } })
+    .then(function (r) { if (!r.ok) throw new Error('config ' + r.status); return r.json(); })
+    .then(function (cfg) { render(cfg); })
+    .catch(function (err) {
+      console.error(err);
+      document.getElementById('shop').innerHTML =
+        '<div class="card"><h3>Store loading…</h3><p>The live catalogue loads from the bot. ' +
+        'Open Telegram to browse everything right now.</p>' +
+        '<a class="cta" href="https://t.me" style="align-self:flex-start">Open the bot</a></div>';
+    });
+
+  function render(cfg) {
+    var bot = cfg.botUsername ? 'https://t.me/' + cfg.botUsername : 'https://t.me';
+    document.getElementById('headerCta').href = bot;
+    document.getElementById('referCta').href = bot;
+    document.title = 'Store · ' + cfg.storeName;
+    if (cfg.storeName) {
+      document.querySelector('.brand').innerHTML =
+        '<span class="dot"></span> ' + escapeHtml(cfg.storeName) + ' · STORE';
+    }
+    if (cfg.referralPercent) {
+      document.getElementById('pills').innerHTML =
+        '<span class="pill">⚡ <b>Instant</b> delivery</span>' +
+        (cfg.payments.stars ? '<span class="pill">⭐ Telegram <b>Stars</b></span>' : '') +
+        (cfg.payments.paystack ? '<span class="pill">💳 Card &amp; bank transfer</span>' : '') +
+        '<span class="pill">🎁 Earn <b>' + cfg.referralPercent + '%</b> referrals</span>';
+    }
+    var shop = document.getElementById('shop');
+    shop.innerHTML = cfg.products.map(function (p) {
+      return '<article class="card">' +
+        '<div class="top"><span class="emoji" aria-hidden="true">' + escapeHtml(p.emoji || '🛍') + '</span>' +
+        (p.badge ? '<span class="badge">' + escapeHtml(p.badge) + '</span>' : '') + '</div>' +
+        '<h3>' + escapeHtml(p.title) + '</h3>' +
+        '<p>' + escapeHtml(p.blurb) + '</p>' +
+        '<div class="price"><b>' + escapeHtml(p.priceLabel) + '</b>' +
+        (cfg.payments.stars && p.stars ? '<small>or ' + p.stars + ' ⭐ Stars</small>' : '') + '</div>' +
+        '<a class="cta" style="align-self:flex-start;margin-top:6px" href="' + bot +
+        '" target="_blank" rel="noopener">Buy in Telegram</a>' +
+        '</article>';
+    }).join('');
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>

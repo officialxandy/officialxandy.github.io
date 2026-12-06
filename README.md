@@ -21,6 +21,7 @@ official-xandy-portfolio/
 ├── journey.html          # Experience & Journey timeline (no invented dates)
 ├── contact.html          # Contact form (FormSubmit) + all verified channels
 ├── 404.html              # Custom not-found page (served automatically by GitHub Pages)
+├── bot/                  # Telegram store bot — separate Vercel project, see bot/README.md
 ├── assets/
 │   ├── css/style.css     # Design system (dark ink + ivory + champagne gold)
 │   ├── js/main.js        # Nav, scroll progress, back-to-top, reveal-on-scroll, form UX
@@ -35,6 +36,23 @@ official-xandy-portfolio/
 ```
 
 Original (pre-redesign) source is preserved, untouched, at **`/home/user/portfolio-backup/`**.
+
+---
+
+## 1b. The Telegram store bot (`bot/`)
+
+A money-making bot that lives beside the site and deploys separately on Vercel: it sells
+digital products inside Telegram, takes **Stars / Paystack / bank transfer**, delivers
+instantly, and runs a **referral program**.
+
+```bash
+cd bot
+node scripts/dev-server.js     # storefront :3000 · chat simulator :3000/simulator
+npm test                       # 15 end-to-end flows
+```
+
+Full setup, pricing knobs and the go-live checklist live in **[`bot/README.md`](bot/README.md)**.
+Nothing here changes the static site — GitHub Pages never serves `bot/`.
 
 ---
 
