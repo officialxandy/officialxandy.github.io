@@ -5,6 +5,7 @@
   "description": "Telegram storefront bot — sells digital products, takes Stars/Paystack/transfer, delivers instantly, runs referrals.",
   "scripts": {
     "dev": "node scripts/dev-server.js",
+    "start": "node scripts/poll.js",
     "test": "node test/run.js",
     "webhook": "node scripts/setup-webhook.js",
     "webhook:test": "node scripts/setup-webhook.js --test",

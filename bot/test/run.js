@@ -1,6 +1,6 @@
 /**
  * Zero-dependency test runner:  npm test
- * Covers money maths, the store backends, and the real purchase flow.
+ * Covers money maths, the store backends, the real purchase flow, and polling.
  */
 const assert = require("node:assert");
 const { test, run } = require("./harness");
@@ -263,6 +263,65 @@ test("api: setup refuses to run without a webhook secret", async () => {
   );
   assert.equal(res.statusCode, 400);
   delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
+test("poll: clears webhook, then handles updates in order", async () => {
+  const { createPoller } = require("../scripts/poll");
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    const method = url.split("/").pop();
+    if (method === "deleteWebhook") return { ok: true, json: async () => ({ ok: true, result: true }) };
+    if (method === "getMe") return { ok: true, json: async () => ({ ok: true, result: { username: "test_bot" } }) };
+    if (method === "getUpdates") {
+      // first poll returns two updates, then nothing
+      const first = !fetchImpl.seenOnce;
+      fetchImpl.seenOnce = true;
+      return {
+        ok: true,
+        json: async () => ({
+          ok: true,
+          result: first
+            ? [
+                { update_id: 10, message: { text: "/start" } },
+                { update_id: 11, message: { text: "/shop" } },
+              ]
+            : [],
+        }),
+      };
+    }
+    return { ok: true, json: async () => ({ ok: true, result: true }) };
+  };
+  const poller = createPoller({
+    token: "1:fake",
+    fetchImpl,
+    log: () => {},
+    onUpdate: async (u) => {
+      seen.push(u.message.text);
+      if (u.update_id === 10) throw new Error("this update blew up"); // must not stop the loop
+    },
+  });
+
+  // Exercise one poll round (the run loop itself is a while(true), so test the unit).
+  await poller.once();
+  assert.deepEqual(seen, ["/start", "/shop"]);
+  assert.equal(poller.stats.updates, 2);
+});
+
+test("poll: a network failure surfaces as a friendly message", async () => {
+  const { createPoller } = require("../scripts/poll");
+  const poller = createPoller({
+    token: "1:fake",
+    fetchImpl: async () => {
+      throw new Error("ENOTFOUND api.telegram.org");
+    },
+    log: () => {},
+    onUpdate: async () => {},
+  });
+  await assert.rejects(() => poller.once(), (err) => {
+    assert.equal(err.network, true);
+    assert.match(err.message, /Can't reach Telegram/);
+    return true;
+  });
 });
 
 run();

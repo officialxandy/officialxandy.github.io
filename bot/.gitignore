@@ -7,3 +7,4 @@ data/dev-store.json
 data/supabase-setup.sql.bak
 .DS_Store
 *.log
+data/store.json

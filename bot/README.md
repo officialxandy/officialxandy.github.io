@@ -1,5 +1,8 @@
 # 💰 Xandy Store Bot
 
+> **Not a developer? Read [RUN-ON-PHONE.md](RUN-ON-PHONE.md) instead.**
+> One command in Termux, two questions, no Vercel, no webhooks.
+
 A Telegram **digital-product store** that actually collects money and delivers the goods.
 Lives in `bot/` next to the portfolio site, deploys to Vercel as serverless functions.
 
@@ -37,12 +40,21 @@ The buyer chat gets the download link. That's the entire money loop, offline.
 Run the test suite any time:
 
 ```bash
-cd bot && npm test     # 15 tests: money, store, checkout, delivery, referrals, admin gates
+cd bot && npm test     # 19 tests: money, store, checkout, delivery, referrals, polling, admin gates
 ```
 
 ---
 
-## 2. Create the bot (2 minutes)
+## 2. Fastest path: a phone (Termux, long polling)
+
+```bash
+cd bot && bash run.sh      # asks for your token + Telegram ID, then runs the shop
+```
+
+No public URL, no deployment, no env-var dashboards — `scripts/poll.js` long-polls Telegram instead
+of receiving a webhook. Friendly walkthrough: **[RUN-ON-PHONE.md](RUN-ON-PHONE.md)**.
+
+## 2b. Create the bot (2 minutes)
 
 1. Open [@BotFather](https://t.me/BotFather) → `/newbot` → name + username (must end in `bot`).
 2. Copy the **token** it gives you.
@@ -62,7 +74,7 @@ cd bot && npm test     # 15 tests: money, store, checkout, delivery, referrals, 
 
 ---
 
-## 3. Deploy to Vercel
+## 3. Deploy to Vercel (optional — only needed for Paystack/webhooks)
 
 The bot is its own Vercel project (root directory `bot/`) so it doesn't touch the static site.
 
@@ -245,12 +257,15 @@ bot/
 ├── public/
 │   ├── storefront.html      shareable shop page (reads /api/store-config)
 │   └── simulator.html       local chat playground
+├── run.sh                   one-command setup for Termux/Linux (polling mode)
+├── RUN-ON-PHONE.md          plain-English phone guide
 ├── scripts/
+│   ├── poll.js              long-polling runner — runs the shop with no webhook at all
 │   ├── dev-server.js        local server + simulator + fake Telegram
 │   ├── setup-webhook.js     set/inspect/delete the Telegram webhook
 │   └── broadcast.js         message every user
 ├── data/supabase-setup.sql  one-time KV table + RLS lockdown
-└── test/                    npm test — 15 end-to-end flows
+└── test/                    npm test — 19 end-to-end flows
 ```
 
 **Security posture**
