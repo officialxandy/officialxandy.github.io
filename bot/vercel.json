@@ -6,6 +6,7 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/connect", "destination": "/public/connect.html" },
     { "source": "/(.*)", "destination": "/public/storefront.html" }
   ],
   "headers": [

@@ -14,6 +14,7 @@ Lives in `bot/` next to the portfolio site, deploys to Vercel as serverless func
 | 📊 Admin dashboard | Revenue, paid orders, users, top sellers, pending confirmations — `/admin`. |
 | 📢 Broadcast | Message every user from `/admin` or the CLI. |
 | 🧪 Simulator | Click through the whole shop locally, no Telegram account needed. |
+| 🩺 Self-check | `GET /api/telegram` reports webhook state; `/connect` registers it from the browser. |
 
 Zero runtime dependencies. Plain Node 20+, two small libraries, one JSON-file or Supabase KV store.
 
@@ -79,7 +80,9 @@ cd bot
 npx vercel --prod        # first run links/creates the project
 ```
 
-Then point Telegram at it:
+Then point Telegram at it — two ways, pick one.
+
+**3a. From a terminal** (nothing secret leaves your machine):
 
 ```bash
 cd bot
@@ -87,6 +90,15 @@ cp .env.example .env     # fill in TELEGRAM_BOT_TOKEN, BOT_PUBLIC_URL, TELEGRAM_
 node scripts/setup-webhook.js
 node scripts/setup-webhook.js --info     # confirm Telegram is calling your URL
 ```
+
+**3b. From the browser** (no scripts, token never leaves Vercel):
+
+1. Open `https://<your-domain>/connect`
+2. Paste your **Telegram numeric ID** (from [@userinfobot](https://t.me/userinfobot)) — it must be in `ADMIN_IDS`
+3. Tap **Connect the bot**
+
+Health check any time: `https://<your-domain>/api/telegram` returns the bot state and live
+webhook info — token configured, secret configured, pending updates, last error. No secrets in it.
 
 Message your bot `/start`. Done — it's live, worldwide, 24/7, on Vercel's free tier.
 

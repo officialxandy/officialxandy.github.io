@@ -27,7 +27,7 @@ const bool = (key, fallback = false) => {
 
 const config = {
   storeName: env("STORE_NAME", "XANDY STORE"),
-  botUsername: env("BOT_USERNAME", ""), // set by /admin setusername or env
+  botUsername: env("BOT_USERNAME", ""), // e.g. xandy_store_bot (no @)
   currency: env("CURRENCY", "NGN").toUpperCase(),
   supportHandle: env("SUPPORT_HANDLE", ""), // e.g. @official_xandy
 

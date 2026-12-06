@@ -232,4 +232,37 @@ test("flow: plain text gets a helpful nudge, not silence", async () => {
   assert.match(tg.lastText(5), /shop bot/);
 });
 
+test("api: GET status is safe when nothing is configured", async () => {
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  const handler = require("../api/telegram");
+  const res = {
+    statusCode: 0,
+    body: null,
+    status(c) { this.statusCode = c; return this; },
+    json(b) { this.body = b; return this; },
+  };
+  await handler({ method: "GET", url: "/api/telegram", headers: { host: "x" } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.tokenConfigured, false);
+  assert.equal(res.body.service, "xandy-store-bot");
+});
+
+test("api: setup refuses to run without a webhook secret", async () => {
+  delete process.env.TELEGRAM_WEBHOOK_SECRET;
+  process.env.TELEGRAM_BOT_TOKEN = "123:fake";
+  const handler = require("../api/telegram");
+  const res = {
+    statusCode: 0,
+    body: null,
+    status(c) { this.statusCode = c; return this; },
+    json(b) { this.body = b; return this; },
+  };
+  await handler(
+    { method: "GET", url: "/api/telegram?action=setup&admin=999", headers: { host: "x" } },
+    res
+  );
+  assert.equal(res.statusCode, 400);
+  delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
 run();

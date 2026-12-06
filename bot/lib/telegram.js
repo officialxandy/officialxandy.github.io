@@ -99,7 +99,7 @@ function createTelegram(token, fetchImpl = fetch) {
     setWebhook(url, secret_token) {
       return call("setWebhook", {
         url,
-        secret_token,
+        ...(secret_token ? { secret_token } : {}),
         allowed_updates: [
           "message",
           "callback_query",

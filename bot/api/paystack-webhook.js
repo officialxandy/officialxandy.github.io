@@ -17,7 +17,7 @@ const { config, products } = require("../lib/config");
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
 
-  const secret = config.tokens.paystack;
+  const secret = String(process.env.PAYSTACK_SECRET_KEY || "").trim();
   if (!secret) return res.status(200).json({ ok: false, error: "paystack not configured" });
 
   const raw = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: false, error: "amount mismatch" });
   }
 
-  const tg = createTelegram(config.tokens.telegram);
+  const tg = createTelegram(String(process.env.TELEGRAM_BOT_TOKEN || "").trim());
   const bot = createBot({
     tg,
     store,

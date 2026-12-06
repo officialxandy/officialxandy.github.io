@@ -9,6 +9,8 @@ const { createPaystack } = require("../lib/paystack");
 const { createBot } = require("../lib/bot");
 const { config, products } = require("../lib/config");
 
+const tokenOf = (name) => String(process.env[name] || "").trim();
+
 module.exports = async function handler(req, res) {
   const url = new URL(req.url, `https://${req.headers.host || "localhost"}`);
   const orderId = url.searchParams.get("order") || "";
@@ -17,16 +19,18 @@ module.exports = async function handler(req, res) {
 
   let note = "Your access arrives in the bot chat as soon as the payment shows up.";
   try {
-    if (orderId && config.tokens.paystack && config.tokens.telegram) {
+    const paystackKey = tokenOf("PAYSTACK_SECRET_KEY");
+    const botToken = tokenOf("TELEGRAM_BOT_TOKEN");
+    if (orderId && paystackKey && botToken) {
       const store = createStore(process.env);
       const order = await store.get(`order:${orderId}`);
       if (order?.status === "paid") {
         note = "This order is already paid — open Telegram to see your access.";
       } else if (order?.paystackRef) {
-        const paystack = createPaystack(config.tokens.paystack);
+        const paystack = createPaystack(paystackKey);
         const tx = await paystack.verify(order.paystackRef);
         if (tx?.status === "success" && tx.amountMinor >= order.amountMinor) {
-          const tg = createTelegram(config.tokens.telegram);
+          const tg = createTelegram(botToken);
           const bot = createBot({ tg, store, config, products, paystack });
           await bot._internals.markPaidAndDeliver(order, order.userId);
           note = "Payment confirmed ✅ Your access is in the bot chat now.";
