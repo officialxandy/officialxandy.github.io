@@ -1,0 +1,10 @@
+# Local secrets and runtime files
+.env
+.env.*
+!.env.example
+node_modules/
+.vercel/
+
+# Local logs
+npm-debug.log*
+*.log

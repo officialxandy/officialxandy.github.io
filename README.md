@@ -197,3 +197,9 @@ reused here with your existing usage. Portrait `assets/img/portrait.jpg` is your
 If any artwork predates your rights to it, swap the file — same filename, same layout.
 
 © OFFICIAL XANDY — Francis Chinonso Ikedinobi. All rights reserved.
+
+---
+
+## 11. Telegram airtime bot
+
+A Nigeria-first Telegram airtime bot now lives alongside the static portfolio. It uses Paystack for checkout, VTPass for delivery and Upstash Redis for production order state. See [`AIRTIME_BOT.md`](AIRTIME_BOT.md) for deployment and credential setup. The bot is not live until its provider credentials and Telegram webhook are configured.

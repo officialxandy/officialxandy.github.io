@@ -1,0 +1,15 @@
+{
+  "name": "official-xandy-airtime-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nigeria-first Telegram airtime bot for OFFICIAL XANDY",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "set-webhook": "node scripts/register-webhook.js",
+    "webhook-info": "node scripts/webhook-info.js"
+  }
+}

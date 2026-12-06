@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/telegram.js": { "maxDuration": 30 },
+    "api/paystack.js": { "maxDuration": 30 },
+    "api/health.js": { "maxDuration": 10 }
+  }
+}
