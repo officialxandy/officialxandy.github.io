@@ -152,6 +152,21 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === "/simulator") return sendFile(res, path.join(ROOT, "public", "simulator.html"));
+  if (url.pathname === "/connect") return sendFile(res, path.join(ROOT, "public", "connect.html"));
+  // Mirrors api/telegram.js GET so the connect page works locally too.
+  if (url.pathname === "/api/telegram") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({
+      ok: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+      service: "xandy-store-bot (local simulator)",
+      tokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+      secretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
+      adminsConfigured: String(process.env.ADMIN_IDS || "999").split(",").length,
+      storage: "file",
+      webhook: "local simulator — webhooks register on the deployed URL only",
+    }));
+    return;
+  }
 
   if (url.pathname === "/api/simulate" && req.method === "POST") {
     let raw = "";
