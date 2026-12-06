@@ -102,7 +102,11 @@ function createPoller({ token, onUpdate, fetchImpl = fetch, log = console.log, t
     try {
       await call("deleteWebhook", { drop_pending_updates: false });
     } catch (err) {
-      log(`   ⚠️  could not clear existing webhook: ${err.message}`);
+      // Harmless: a brand-new bot has no webhook. Network problems are reported
+      // properly by getMe below, so stay quiet here unless it's something odd.
+      if (!err.network && err.code !== 401) {
+        log(`   ⚠️  could not clear an old webhook: ${err.message}`);
+      }
     }
 
     let me = null;

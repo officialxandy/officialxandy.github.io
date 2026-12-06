@@ -41,12 +41,15 @@ Open Termux. You'll see a black screen with a `$` prompt. **That's normal — it
 Copy this whole line, then in Termux **long-press the screen → Paste → Enter**:
 
 ```bash
-pkg update -y && pkg install -y git nodejs && git clone https://github.com/officialxandy/officialxandy.github.io.git && cd officialxandy.github.io/bot && bash run.sh
+cd ~ && rm -rf officialxandy.github.io && git clone -b arena/f42707eb-officialxandy-github-io https://github.com/officialxandy/officialxandy.github.io.git && cd officialxandy.github.io/bot && bash run.sh
 ```
 
 > If Termux asks anything, just press **Enter** to accept the default.
 
-First time takes ~2–3 minutes (it downloads Node.js and the shop). Then it asks you two things:
+First time takes ~1–2 minutes. The command is safe to paste again later — it updates the shop
+automatically instead of re-downloading.
+
+Then it asks you two things:
 
 ```
 Step 1 · Your bot token
@@ -87,7 +90,7 @@ The bot runs **while Termux is open**. That's the trade-off for having zero serv
 | --- | --- | --- |
 | You close Termux | Bot goes offline (messages wait) | Open Termux, `bash run.sh` |
 | Screen locks | Stays online ✅ (wake-lock is automatic) | — |
-| Phone restarts | Bot offline | Open Termux → `cd officialxandy.github.io/bot && bash run.sh` |
+| Phone restarts | Bot offline | Open Termux → `cd ~/officialxandy.github.io/bot && bash run.sh` |
 | Wi-Fi drops | Bot retries by itself | Nothing needed |
 
 **Want it running 24/7 without keeping Termux open?** Two options, both cost less than a data bundle:
@@ -114,14 +117,25 @@ reopen. (Also: if you ever deployed the Vercel version, it must be deleted first
 
 **Nothing happens when I message the bot**
 Check the Termux window — it should print a line for every message you send. If it's silent, the bot
-isn't running: `cd officialxandy.github.io/bot && bash run.sh`.
+isn't running: `cd ~/officialxandy.github.io/bot && bash run.sh`.
 
 **I want to start over**
 ```bash
-cd officialxandy.github.io/bot
-rm .env
-bash run.sh
+cd ~/officialxandy.github.io/bot && rm .env && bash run.sh
 ```
+
+**"fatal: destination path 'officialxandy.github.io' already exists"**
+You ran the command before. Don't clone again — just run the shop:
+```bash
+cd ~/officialxandy.github.io/bot && bash run.sh
+```
+(or paste the full line from Step 2 again — it wipes the old folder and re-clones cleanly)
+
+**I need to update the shop after a change**
+```bash
+cd ~/officialxandy.github.io/bot && bash run.sh
+```
+It pulls the newest files before starting.
 
 ---
 
@@ -144,7 +158,7 @@ Editing on a phone is fiddly. Easiest way: **tell me what to change** ("make the
 add a ₦1,000 ebook") and I'll change it here — then on your phone:
 
 ```bash
-cd officialxandy.github.io/bot && git pull && bash run.sh
+cd ~/officialxandy.github.io/bot && bash run.sh
 ```
 
 ---
@@ -172,7 +186,7 @@ PAYSTACK_EMAIL=your@email.com
 
 | I want to… | Do this |
 | --- | --- |
-| Start the shop | `cd officialxandy.github.io/bot && bash run.sh` |
+| Start the shop | `cd ~/officialxandy.github.io/bot && bash run.sh` |
 | Stop it | `Ctrl + C` (or close Termux) |
 | See sales | `/admin` in the bot |
 | See orders | `/admin` → 🧾 Recent orders |

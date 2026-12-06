@@ -63,7 +63,17 @@ MAJOR=$(printf '%s' "$NODE_V" | cut -d. -f1)
 [ "${MAJOR:-0}" -ge 18 ] || die "Node $NODE_V is too old. Run: pkg install nodejs"
 ok "Node $NODE_V"
 
-# ---------------------------------------------------------------- 2. Config
+# ------------------------------------------------------ 2. Update (if repo)
+if [ -d ../.git ] && command -v git >/dev/null 2>&1; then
+  say "${DIM}Updating the shop files…${OFF}"
+  if git -C .. pull --ff-only --quiet 2>/dev/null; then
+    ok "Up to date"
+  else
+    warn "Couldn't auto-update (offline, or you changed files). Continuing with what's here."
+  fi
+fi
+
+# ---------------------------------------------------------------- 3. Config
 FIRST_RUN=0
 if [ ! -f .env ]; then
   FIRST_RUN=1
@@ -116,7 +126,7 @@ fi
 
 mkdir -p data
 
-# ---------------------------------------------------------------- 3. Run
+# ---------------------------------------------------------------- 4. Run
 title "Starting your shop"
 say "${DIM}Leave Termux open while the shop runs. Press Ctrl+C to stop.${OFF}"
 
