@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>XANDY DRIVE — Game Screen</title>
+  <meta name="description" content="The 3D driving game screen. Pair your phone and drive.">
+  <meta name="theme-color" content="#0a0d14">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- 3D engine (ES module) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <!-- phone pairing -->
+  <script src="./vendor/peerjs.min.js"></script>
+  <script src="./vendor/qrcode.js"></script>
+  <script src="./js/net.js"></script>
+</head>
+<body class="game-body">
+  <canvas id="scene"></canvas>
+
+  <!-- loading overlay -->
+  <div id="loading">
+    <div class="load-logo">XANDY <em>DRIVE</em></div>
+    <div class="load-bar"><div id="load-progress-fill"></div></div>
+    <div id="load-progress-text">LOADING CAR…</div>
+    <p class="load-tip">Warming up the tyres… Your phone can pair as soon as the room code appears.</p>
+  </div>
+
+  <!-- heads-up display -->
+  <div class="hud">
+    <div class="hud-top">
+      <div class="brand-chip">XANDY <span>DRIVE</span></div>
+
+      <div class="pair-card" id="pair-card">
+        <div class="pair-head" id="pair-toggle-wrap">
+          <span>PAIR YOUR PHONE</span>
+          <button id="pair-toggle" aria-label="Collapse pairing card">–</button>
+        </div>
+        <div class="pair-body">
+          <div id="qr" aria-label="QR code to open the controller"></div>
+          <div class="pair-code" id="room-code">····</div>
+          <p class="pair-steps">Scan the code, or open<br><b id="pair-url">…</b></p>
+          <div class="pair-status" id="net-status" data-kind="creating">Creating room…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div style="display:flex; gap:.85rem; align-items:flex-end; flex-wrap:wrap;">
+        <div class="speedo">
+          <div class="speed-num" id="speed">0</div>
+          <div class="speed-unit">KM/H</div>
+          <div class="gear" id="gear">N</div>
+        </div>
+        <div class="lap-box">
+          LAP <b id="lap-n">1</b>
+          <span id="lap-t">0:00.0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-btn" id="btn-cam">CAMERA</button>
+        <button class="hud-btn" id="btn-color">COLOUR</button>
+        <button class="hud-btn" id="btn-reset">RESET CAR</button>
+      </div>
+    </div>
+
+    <div class="controls-hint">KEYBOARD: WASD / ARROWS · SHIFT BOOST · SPACE HANDBRAKE · R RESET · C COLOUR · V CAMERA &nbsp;|&nbsp; PING <span id="net-ping">—</span></div>
+    <div id="toast"></div>
+  </div>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
