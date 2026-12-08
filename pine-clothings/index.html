@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#26372b"><meta name="description" content="Pine Clothings — a demo collection of everyday pieces, made for your kind of life.">
+  <title>PINE CLOTHINGS — Wear your own way</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+  <div class="announcement"><span>THE EVERYDAY COLLECTION IS HERE</span><span class="announce-divider">✳</span><a href="#shop">DISCOVER THE DROP &nbsp; ↗</a></div>
+  <header class="header" id="top">
+    <button class="mobile-menu icon-button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <a class="wordmark" href="#top" aria-label="Pine Clothings home">PINE<span>✳</span><small>CLOTHINGS</small></a>
+    <nav class="nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#shop" data-filter-link="Women">Women</a><a href="#shop" data-filter-link="Men">Men</a><a href="#story">Our story</a></nav>
+    <div class="header-actions"><button class="search-toggle icon-button" aria-label="Search collection"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button class="bag-button" aria-label="Open shopping bag">BAG <span class="bag-count">0</span></button></div>
+  </header>
+  <div class="search-bar" hidden><label for="search">FIND YOUR NEXT FAVORITE</label><input id="search" type="search" placeholder="Search the collection..."><button class="search-close" aria-label="Close search">×</button></div>
+  <main>
+    <section class="hero" aria-label="The everyday collection">
+      <div class="hero-content"><p class="eyebrow light"><span class="spark">✳</span> THE EVERYDAY COLLECTION / 01</p><h1>Good clothes.<br><em>Better days.</em></h1><p class="hero-copy">For the days you do the most, and the ones you do nothing at all. Good style starts here.</p><a class="button button-light" href="#shop">EXPLORE THE COLLECTION <span>↗</span></a></div>
+      <div class="hero-bottom"><span>THOUGHTFULLY PUT TOGETHER.</span><span>MADE FOR EVERYDAY LIVING &nbsp; ↓</span></div>
+    </section>
+    <div class="ticker" aria-label="Our approach"><div>EVERYDAY, BUT NEVER ORDINARY <span>✳</span> GOOD STYLE, NO RULES <span>✳</span> MADE FOR YOUR EVERY DAY <span>✳</span> EVERYDAY, BUT NEVER ORDINARY <span>✳</span> GOOD STYLE, NO RULES <span>✳</span></div></div>
+    <section class="intro section-wrap"><div><p class="eyebrow green">A LITTLE INTRODUCTION <span>✳</span></p><h2>Consider this your<br><em>new favorite place.</em></h2></div><div class="intro-copy"><p>Easy pieces, good energy, and a little more you. Meet a wardrobe that feels as good as it looks.</p><a class="text-link" href="#story">GET TO KNOW US <span>↗</span></a></div><div class="intro-stamp">GOOD<br>THINGS<br><span>✳</span><br>AHEAD</div></section>
+    <section id="shop" class="shop section-wrap"><div class="section-heading"><div><p class="eyebrow green">THE GOOD STUFF <span>✳</span></p><h2>Find your everyday.</h2></div><p>Pieces to reach for, again and again.</p></div>
+      <div class="shop-controls"><div class="filters" role="group" aria-label="Filter products"><button class="filter active" data-filter="All">ALL PIECES <span>22</span></button><button class="filter" data-filter="Women">WOMEN</button><button class="filter" data-filter="Men">MEN</button><button class="filter" data-filter="Layers">LAYERS</button></div><span class="shop-note">THE EVERYDAY EDIT / 01—22</span></div>
+      <div id="product-grid" class="product-grid"></div><p id="empty-state" class="empty-state" hidden>No pieces found. Try another search.</p>
+      <button class="show-more button button-outline" type="button">SHOW ALL 22 PIECES <span>↓</span></button>
+      <p class="demo-note">A little note: this is a concept store. Photos are illustrative, and products and prices are for demo purposes.</p>
+    </section>
+    <section id="story" class="story"><div class="story-photo"><img src="images/look-21.jpg" alt="Fashion editorial in a natural landscape" loading="lazy"><span>THE PINE POINT OF VIEW / 01</span></div><div class="story-copy"><p class="eyebrow">A NOTE FROM PINE <span>✳</span></p><h2>Less fuss.<br><em>More living.</em></h2><p>We believe getting dressed should feel like the easiest part of your day. Pine is a little celebration of the pieces you love, the moments you live in, and being entirely yourself.</p><a href="#shop" class="button button-light">FIND YOUR FEEL-GOOD FIT <span>↗</span></a><div class="story-signoff">WITH LOVE, <strong>PINE <span>✳</span></strong></div></div></section>
+    <section class="newsletter section-wrap"><p class="eyebrow green">GOOD MAIL, GOOD MOOD <span>✳</span></p><h2>Let's stay <em>in touch.</em></h2><p>Notes on new things, good things, and everything in between.</p><form id="newsletter-form"><label class="sr-only" for="email">Email address</label><input id="email" type="email" placeholder="Your email address" required><button type="submit">COUNT ME IN &nbsp; ↗</button></form><p id="newsletter-message" class="form-message" aria-live="polite">Demo only — no emails will be collected.</p></section>
+  </main>
+  <footer class="footer"><div class="footer-top"><div><a class="footer-logo" href="#top">PINE<span>✳</span><small>CLOTHINGS</small></a><p>Good clothes for the life you live.</p></div><div><h3>EXPLORE</h3><a href="#shop">Shop all</a><a href="#shop" data-filter-link="Women">Women</a><a href="#shop" data-filter-link="Men">Men</a><a href="#story">Our story</a></div><div><h3>THE FINE PRINT</h3><p>Demo storefront</p><p>Not a real shop</p><a href="https://unsplash.com" target="_blank" rel="noopener">Photography via Unsplash ↗</a></div><div class="footer-message">A little more style.<br><em>A lot more you.</em></div></div><div class="footer-bottom"><span>© 2026 PINE CLOTHINGS. A DEMO CONCEPT.</span><span>MADE FOR THE EVERYDAY &nbsp; ✳</span><a href="#top">BACK TO TOP ↑</a></div></footer>
+  <div class="drawer-backdrop" hidden></div><aside class="cart-drawer" aria-label="Shopping bag" aria-hidden="true"><div class="drawer-header"><div><p class="eyebrow green">YOUR PICKS <span>✳</span></p><h2>Your bag <span class="drawer-count">(0)</span></h2></div><button class="drawer-close" aria-label="Close bag">×</button></div><div class="cart-items"></div><div class="cart-bottom"><div><span>Subtotal</span><strong class="subtotal">₦0</strong></div><p>This is a demo store. No orders or payments will be processed.</p><button disabled>CHECKOUT UNAVAILABLE IN DEMO</button></div></aside>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body></html>
