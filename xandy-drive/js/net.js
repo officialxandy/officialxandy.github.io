@@ -346,6 +346,7 @@
       conn.on('data', function (msg) {
         if (!msg || typeof msg !== 'object') return;
         if (msg.t === 'state') cb.onState(msg);
+        else if (msg.t === 'cmd') cb.onCommand(msg);
         else if (msg.t === 'ping') { try { conn.send({ t: 'pong', ts: msg.ts }); } catch (e) {} }
         else if (msg.t === 'pong') cb.onLatency(Math.max(0, now() - msg.ts));
       });
@@ -373,6 +374,7 @@
           s: Math.round((input.s || 0) * 100) / 100,
           th: Math.round((input.th || 0) * 100) / 100,
           br: Math.round((input.br || 0) * 100) / 100,
+          lk: Math.round((input.lk || 0) * 100) / 100,
           hb: !!input.hb,
           b: !!input.b
         });

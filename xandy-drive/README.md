@@ -22,10 +22,20 @@ this one website. No app, no install, no backend server.
 
 ## Controls
 
-- **Phone:** tilt steering (gyro) or thumb-slide steering, GAS / BRAKE pedals, BOOST, RESET,
-  COLOUR, CAM buttons.
-- **Keyboard (fallback):** WASD / arrows, `Shift` boost, `Space` handbrake, `R` reset,
-  `C` colour, `V` camera.
+- **Phone (PS5-style gamepad):** left stick = steering, right stick = free-look camera,
+  **L2/R2** = analog brake/gas, **L1** = drift handbrake, **R1 / ✕** = boost,
+  **△** = horn, **□** = colour, **○** = camera, D-pad = reset / glance / sound,
+  touchpad = slide steering (tap = honk). Gyro tilt steering optional (TILT MODE).
+- **Keyboard (fallback):** WASD / arrows, `Shift` boost, `Space` drift, `H` horn,
+  `R` reset, `C` colour, `V` camera.
+
+## Game features
+
+- Engine + tyre-squeal synth audio (WebAudio), horn, sound toggle
+- AI rival cars racing the circuit, minimap, best-lap timer (saved locally)
+- Free-look camera (right stick / D-pad glances), body roll, brake lights
+- Phone rumble feedback on collisions and off-road
+- Arcade physics: speed-sensitive steering, boost, reverse, off-road drag
 
 ## Tech
 
