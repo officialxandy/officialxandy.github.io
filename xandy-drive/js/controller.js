@@ -19,6 +19,13 @@
   /* ---------------- screens ---------------- */
   var screenConnect = $('screen-connect');
   var screenDrive = $('screen-drive');
+  var connDetail = $('conn-detail');
+  var stageMini = $('stage-mini');
+
+  function setStage(text) {
+    if (connDetail) connDetail.textContent = text || '';
+    if (stageMini) stageMini.textContent = text || '';
+  }
 
   function showScreen(which) {
     screenConnect.hidden = which !== 'connect';
@@ -63,6 +70,7 @@
     if (net) { try { net.close(); } catch (e) {} }
 
     net = CarNet.join(code, {
+      onStage: setStage,
       onStatus: function (kind, msg) {
         if (kind === 'connected') {
           connected = true;
@@ -76,12 +84,13 @@
         } else if (kind === 'error') {
           connected = false;
           connectBtn.disabled = false;
-          connectBtn.textContent = 'CONNECT';
+          connectBtn.textContent = 'TRY AGAIN';
           setStatus('error', msg);
-          connectError.textContent = msg + ' Tap CONNECT to retry.';
+          connectError.textContent = msg;
           showScreen('connect');
         } else {
           setStatus(kind, msg);
+          if (kind === 'reconnecting' && msg) connectError.textContent = msg;
         }
       },
       onState: function (msg) {
