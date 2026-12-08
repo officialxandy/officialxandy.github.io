@@ -27,6 +27,7 @@
     </div>
     <button id="connect-btn">CONNECT</button>
     <p id="connect-error" role="status"></p>
+    <p id="conn-detail" class="stage-line" role="status"></p>
 
     <p class="connect-foot">
       No code yet? Open <a href="play.html">the game screen</a> on this device first — it will show one.<br>
@@ -37,7 +38,10 @@
   <!-- DRIVE SCREEN -->
   <div id="screen-drive" hidden>
     <div class="ctrl-top">
-      <div id="status-pill" data-kind="connecting">Connecting…</div>
+      <div>
+        <div id="status-pill" data-kind="connecting">Connecting…</div>
+        <div id="stage-mini" class="stage-line"></div>
+      </div>
       <div class="telemetry">
         <div>
           <div class="val"><span id="speed-readout">0</span></div>

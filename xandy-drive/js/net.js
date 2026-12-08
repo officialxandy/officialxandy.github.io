@@ -1,13 +1,33 @@
-/* Xandy Drive — networking layer (PeerJS / WebRTC data channels)
- * The game screen hosts a room with a short 4-letter code.
- * The phone controller joins the room. Messages are tiny JSON objects.
- * Works peer-to-peer — no backend server needed.
- */
+/* ============================================================
+   XANDY DRIVE — networking layer (PeerJS / WebRTC data channels)
+   The game screen hosts a room with a short 4-letter code.
+   The phone controller joins the room. Messages are tiny JSON objects.
+   Connection is peer-to-peer after the handshake — no backend server.
+
+   Hardened against silent stalls:
+   - watchdog timeouts on every stage (nothing hangs at "Connecting…")
+   - WebRTC/ICE errors are surfaced and retried, never swallowed
+   - stale peers are destroyed and recreated instead of dead-ending
+   ============================================================ */
 (function () {
   'use strict';
 
   var PREFIX = 'xandydrive-';
   var CODE_CHARS = 'ACDEFGHJKLMNPQRTUVWXY34679'; // no confusable chars (0/O, 1/I, 5/S, 8/B)
+
+  /* PeerJS ships STUN+TURN by default; this is a superset for extra resilience. */
+  var ICE = {
+    sdpSemantics: 'unified-plan',
+    iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+      { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443'], username: 'openrelayproject', credential: 'openrelayproject' }
+    ]
+  };
+
+  var PEER_OPEN_TIMEOUT = 9000;   // reaching the pairing service
+  var LINK_TIMEOUT = 11000;       // negotiating the device-to-device channel
+  var MAX_TRIES = 6;
 
   function randomCode() {
     var s = '';
@@ -24,6 +44,20 @@
     return function () { clearInterval(timer); };
   }
 
+  /* surface real WebRTC link state for on-screen diagnostics */
+  function watchLink(conn, onStage) {
+    try {
+      var pc = conn.peerConnection;
+      if (!pc || !pc.addEventListener) return;
+      var report = function () {
+        onStage('direct link: ' + (pc.connectionState || pc.iceConnectionState || '…'));
+      };
+      pc.addEventListener('iceconnectionstatechange', report);
+      pc.addEventListener('connectionstatechange', report);
+      report();
+    } catch (e) { /* diagnostics only — never fatal */ }
+  }
+
   /* ---------------- HOST (the big screen running the game) ---------------- */
   function host(opts) {
     var cb = Object.assign({
@@ -31,72 +65,99 @@
       onCode: function () {},
       onInput: function () {},
       onCommand: function () {},
-      onLatency: function () {}
+      onLatency: function () {},
+      onStage: function () {}
     }, opts || {});
 
-    var state = { code: null, peer: null, conn: null, stopPing: null, attempts: 0, closed: false };
+    var st = { code: null, peer: null, conn: null, stopPing: null, attempts: 0, closed: false, opened: false, openTimer: null };
 
     function cleanupConn() {
-      if (state.stopPing) { state.stopPing(); state.stopPing = null; }
-      if (state.conn) {
-        try { state.conn.close(); } catch (e) {}
-        state.conn = null;
+      if (st.stopPing) { st.stopPing(); st.stopPing = null; }
+      if (st.conn) {
+        try { st.conn.close(); } catch (e) {}
+        st.conn = null;
       }
     }
 
     function send(msg) {
-      if (state.conn && state.conn.open) {
-        try { state.conn.send(msg); } catch (e) {}
+      if (st.conn && st.conn.open) {
+        try { st.conn.send(msg); } catch (e) {}
       }
     }
 
     function openPeer() {
-      state.attempts++;
-      if (state.attempts > 6) {
-        cb.onStatus('error', 'Could not create a room. Check your internet connection.');
+      st.attempts++;
+      if (st.attempts > 6) {
+        cb.onStatus('error', 'Could not reach the pairing service. Check the internet, then refresh this page.');
+        cb.onStage('pairing service unreachable');
         return;
       }
-      state.code = randomCode();
-      cb.onCode(state.code);
+      st.code = randomCode();
+      st.opened = false;
+      cb.onCode(st.code);
       cb.onStatus('creating');
+      cb.onStage('reaching pairing service…');
 
-      var peer = new Peer(PREFIX + state.code.toLowerCase());
-      state.peer = peer;
+      var peer = new Peer(PREFIX + st.code.toLowerCase(), { config: ICE });
+      st.peer = peer;
 
-      peer.on('open', function () { cb.onStatus('ready'); });
+      clearTimeout(st.openTimer);
+      st.openTimer = setTimeout(function () {
+        if (st.closed || st.opened || st.peer !== peer) return;
+        cb.onStage('pairing service timed out — retrying…');
+        try { peer.destroy(); } catch (e) {}
+        openPeer();
+      }, PEER_OPEN_TIMEOUT);
+
+      peer.on('open', function () {
+        st.opened = true;
+        st.attempts = 0;
+        clearTimeout(st.openTimer);
+        cb.onStatus('ready');
+        cb.onStage('room ' + st.code + ' is live — waiting for a phone');
+      });
 
       peer.on('error', function (err) {
         var type = (err && err.type) || 'unknown';
-        if (type === 'unavailable-id') {
-          cleanupConn();
-          try { peer.destroy(); } catch (e) {}
-          if (!state.closed) setTimeout(openPeer, 400);
-          return;
-        }
         if (type === 'peer-unavailable') return; // harmless on host side
-        if (type === 'network' || type === 'server-error' || type === 'socket-error' ||
-            type === 'socket-closed' || type === 'webrtc') {
-          cb.onStatus('error', 'Network hiccup (' + type + ') — retrying…');
-          cleanupConn();
-          try { peer.destroy(); } catch (e) {}
-          if (!state.closed) setTimeout(openPeer, 1800);
+        if (type === 'webrtc') {
+          // one bad phone link must NOT tear down the room (and its QR code)
+          cb.onStage('a device link failed — the phone can retry');
           return;
         }
-        cb.onStatus('error', 'Connection error: ' + type);
+        cleanupConn();
+        clearTimeout(st.openTimer);
+        try { peer.destroy(); } catch (e) {}
+        if (st.closed) return;
+        if (type === 'unavailable-id') {
+          cb.onStage('code collision — picking a new room…');
+          setTimeout(openPeer, 400);
+          return;
+        }
+        cb.onStatus('error', 'Pairing problem (' + type + ') — retrying…');
+        cb.onStage('pairing problem (' + type + ')');
+        setTimeout(openPeer, 1500);
       });
 
       peer.on('connection', function (conn) {
-        // one driver at a time: replace an older controller
-        if (state.conn) {
-          try { state.conn.close(); } catch (e) {}
-        }
         cleanupConn();
-        state.conn = conn;
+        st.conn = conn;
         cb.onStatus('connecting');
+        cb.onStage('phone found — negotiating direct link…');
+        watchLink(conn, cb.onStage);
+
+        var linkTimer = setTimeout(function () {
+          if (st.conn === conn && !conn.open) {
+            cb.onStage('direct link timed out');
+            try { conn.close(); } catch (e) {}
+          }
+        }, LINK_TIMEOUT);
 
         conn.on('open', function () {
+          clearTimeout(linkTimer);
           cb.onStatus('connected');
-          state.stopPing = startPings(send, cb.onLatency);
+          cb.onStage('driving link open ✓');
+          st.stopPing = startPings(send, cb.onLatency);
           send({ t: 'state', sp: 0, gear: 'N' });
         });
 
@@ -109,9 +170,13 @@
         });
 
         function drop() {
-          if (state.conn !== conn) return;
+          if (st.conn !== conn) return;
+          clearTimeout(linkTimer);
           cleanupConn();
-          if (!state.closed) cb.onStatus('ready');
+          if (!st.closed) {
+            cb.onStatus('ready');
+            cb.onStage('phone disconnected — waiting for a new one');
+          }
         }
         conn.on('close', drop);
         conn.on('error', drop);
@@ -121,13 +186,14 @@
     openPeer();
 
     return {
-      get code() { return state.code; },
+      get code() { return st.code; },
       send: send,
       sendState: function (kmh, gear) { send({ t: 'state', sp: kmh, gear: gear }); },
       close: function () {
-        state.closed = true;
+        st.closed = true;
+        clearTimeout(st.openTimer);
         cleanupConn();
-        if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
+        if (st.peer) { try { st.peer.destroy(); } catch (e) {} }
       }
     };
   }
@@ -137,60 +203,143 @@
     var cb = Object.assign({
       onStatus: function () {},
       onState: function () {},
-      onLatency: function () {}
+      onLatency: function () {},
+      onStage: function () {}
     }, opts || {});
 
     var clean = String(code || '').trim().toLowerCase();
-    var state = { peer: null, conn: null, stopPing: null, tries: 0, closed: false, timer: null };
+    var st = { peer: null, conn: null, stopPing: null, timer: null, tries: 0, closed: false, peerReady: false };
 
     function cleanupConn() {
-      if (state.stopPing) { state.stopPing(); state.stopPing = null; }
-      if (state.conn) {
-        try { state.conn.close(); } catch (e) {}
-        state.conn = null;
+      if (st.stopPing) { st.stopPing(); st.stopPing = null; }
+      if (st.conn) {
+        try { st.conn.close(); } catch (e) {}
+        st.conn = null;
       }
+    }
+
+    function destroyPeer() {
+      cleanupConn();
+      if (st.peer) {
+        try { st.peer.destroy(); } catch (e) {}
+        st.peer = null;
+      }
+      st.peerReady = false;
     }
 
     function send(msg) {
-      if (state.conn && state.conn.open) {
-        try { state.conn.send(msg); } catch (e) {}
+      if (st.conn && st.conn.open) {
+        try { st.conn.send(msg); } catch (e) {}
       }
+    }
+
+    function fail(msg) {
+      destroyPeer();
+      clearTimeout(st.timer);
+      cb.onStatus('error', msg);
+      cb.onStage('stopped — tap CONNECT to try again');
+    }
+
+    function retryOrFail(msg) {
+      if (st.closed) return;
+      st.tries++;
+      if (st.tries >= MAX_TRIES) {
+        fail(msg);
+        return;
+      }
+      cb.onStatus('reconnecting', msg);
+      cb.onStage(msg + ' — retry ' + st.tries + '/' + MAX_TRIES + '…');
+      clearTimeout(st.timer);
+      st.timer = setTimeout(attempt, 1300);
     }
 
     function attempt() {
-      if (state.closed) return;
-      state.tries++;
-      cb.onStatus('connecting');
+      if (st.closed) return;
 
-      if (!state.peer) {
-        var peer = new Peer();
-        state.peer = peer;
-        peer.on('open', function () { connect(); });
-        peer.on('error', function (err) {
-          var type = (err && err.type) || 'unknown';
-          if (type === 'peer-unavailable') {
-            retryOrFail('Room not found. Is the game screen open?');
-          } else if (type === 'network' || type === 'server-error' || type === 'socket-error') {
-            retryOrFail('Network error (' + type + ')');
-          } else if (type !== 'webrtc') {
-            cb.onStatus('error', 'Connection error: ' + type);
-          }
-        });
-      } else if (state.peer.open || state.peer.disconnected === false) {
+      // Reuse a healthy signalling link; otherwise build a fresh peer.
+      if (st.peer && !st.peer.destroyed && !st.peer.disconnected && st.peerReady) {
         connect();
+        return;
       }
+
+      destroyPeer(); // clears stale/broken peers — never dead-end
+      cb.onStatus('connecting');
+      cb.onStage('reaching pairing service…');
+
+      var peer = new Peer({ config: ICE });
+      st.peer = peer;
+
+      var openTimer = setTimeout(function () {
+        if (st.closed || st.peer !== peer) return;
+        if (st.peerReady) return; // opened fine
+        destroyPeer();
+        retryOrFail('Pairing service unreachable — check both devices have internet');
+      }, PEER_OPEN_TIMEOUT);
+
+      peer.on('open', function () {
+        if (st.closed || st.peer !== peer) return;
+        clearTimeout(openTimer);
+        st.peerReady = true;
+        connect();
+      });
+
+      peer.on('error', function (err) {
+        if (st.closed || st.peer !== peer) return;
+        var type = (err && err.type) || 'unknown';
+        clearTimeout(openTimer);
+        if (type === 'peer-unavailable') {
+          cleanupConn();
+          retryOrFail('Room "' + clean.toUpperCase() + '" not found — is the game screen open?');
+          return;
+        }
+        if (type === 'webrtc') {
+          // previously swallowed — this is THE "stuck on connecting" case
+          cleanupConn();
+          retryOrFail('Device-to-device link failed — trying again…');
+          return;
+        }
+        destroyPeer();
+        retryOrFail('Network problem (' + type + ')');
+      });
+
+      peer.on('disconnected', function () {
+        if (st.closed || st.peer !== peer || st.conn) return;
+        // signalling socket dropped before we had a link — try to restore it
+        try { peer.reconnect(); } catch (e) {}
+      });
     }
 
     function connect() {
+      if (st.closed || !st.peer) return;
       cleanupConn();
       cb.onStatus('connecting');
-      var conn = state.peer.connect(PREFIX + clean, { reliable: true });
-      state.conn = conn;
+      cb.onStage('room found — negotiating direct link…');
+
+      var conn;
+      try {
+        conn = st.peer.connect(PREFIX + clean, { reliable: true });
+      } catch (e) {
+        retryOrFail('Could not open a channel to the game');
+        return;
+      }
+      st.conn = conn;
+      watchLink(conn, cb.onStage);
+
+      var linkTimer = setTimeout(function () {
+        if (st.conn !== conn || conn.open) return;
+        try { conn.close(); } catch (e) {}
+        if (st.conn === conn) {
+          cleanupConn();
+          retryOrFail('Direct link timed out — same Wi-Fi helps');
+        }
+      }, LINK_TIMEOUT);
 
       conn.on('open', function () {
-        state.tries = 0;
+        clearTimeout(linkTimer);
+        st.tries = 0;
         cb.onStatus('connected');
-        state.stopPing = startPings(send, cb.onLatency);
+        cb.onStage('driving link open ✓');
+        st.stopPing = startPings(send, cb.onLatency);
         send({ t: 'hello', name: 'phone' });
       });
 
@@ -202,26 +351,20 @@
       });
 
       function drop() {
-        if (state.conn !== conn) return;
+        if (st.conn !== conn) return;
+        clearTimeout(linkTimer);
         cleanupConn();
-        if (!state.closed) retryOrFail('Connection lost');
+        if (!st.closed) retryOrFail('Connection lost');
       }
       conn.on('close', drop);
       conn.on('error', drop);
     }
 
-    function retryOrFail(msg) {
-      if (state.closed) return;
-      if (state.tries >= 8) {
-        cb.onStatus('error', msg);
-        return;
-      }
-      cb.onStatus('reconnecting', msg);
-      clearTimeout(state.timer);
-      state.timer = setTimeout(attempt, 1200);
+    if (!clean) {
+      cb.onStatus('error', 'Enter the 4-letter room code first.');
+    } else {
+      attempt();
     }
-
-    attempt();
 
     return {
       sendInput: function (input) {
@@ -235,12 +378,11 @@
         });
       },
       sendCommand: function (c, v) { send({ t: 'cmd', c: c, v: v }); },
-      retry: function () { state.tries = 0; attempt(); },
+      retry: function () { st.tries = 0; attempt(); },
       close: function () {
-        state.closed = true;
-        clearTimeout(state.timer);
-        cleanupConn();
-        if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
+        st.closed = true;
+        clearTimeout(st.timer);
+        destroyPeer();
       }
     };
   }

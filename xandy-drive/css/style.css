@@ -237,6 +237,25 @@ button { font-family: inherit; cursor: pointer; }
 .pair-status[data-kind="connected"]::before { background: var(--green); }
 .pair-status[data-kind="error"] { color: var(--red); }
 .pair-status[data-kind="error"]::before { background: var(--red); }
+.pair-stage {
+  margin-top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.52);
+  min-height: 1em;
+  line-height: 1.5;
+}
+.stage-line {
+  margin-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  min-height: 1.1em;
+  line-height: 1.45;
+  max-width: 46ch;
+}
 @keyframes pulse { 50% { opacity: 0.35; } }
 
 .hud-bottom {

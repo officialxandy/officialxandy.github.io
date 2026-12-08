@@ -624,6 +624,10 @@ function startHosting() {
       drawQR(code);
     },
     onStatus: setNetStatus,
+    onStage: (text) => {
+      const el = $('net-stage');
+      if (el) el.textContent = text || '';
+    },
     onInput: (msg) => {
       phone.steer = clamp(msg.s || 0, -1, 1);
       phone.throttle = clamp(msg.th || 0, 0, 1);
