@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>XANDY DRIVE — Phone Controller</title>
+  <meta name="description" content="Turn your phone into a steering wheel for Xandy Drive.">
+  <meta name="theme-color" content="#0a0d14">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="./vendor/peerjs.min.js"></script>
+  <script src="./js/net.js"></script>
+</head>
+<body class="ctrl-body">
+  <!-- CONNECT SCREEN -->
+  <div id="screen-connect">
+    <div class="brand-chip">XANDY <span>DRIVE</span> · REMOTE</div>
+    <h1 class="connect-title">Your phone is<br>the <em>steering wheel.</em></h1>
+    <p class="connect-sub">Open the game on another screen, then type the 4-letter room code shown there — or just scan its QR code.</p>
+
+    <div>
+      <div class="code-label">Room code</div>
+      <input id="code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="····" aria-label="Room code">
+    </div>
+    <button id="connect-btn">CONNECT</button>
+    <p id="connect-error" role="status"></p>
+
+    <p class="connect-foot">
+      No code yet? Open <a href="play.html">the game screen</a> on this device first — it will show one.<br>
+      Tip: keep both devices on the same Wi-Fi for the lowest latency.
+    </p>
+  </div>
+
+  <!-- DRIVE SCREEN -->
+  <div id="screen-drive" hidden>
+    <div class="ctrl-top">
+      <div id="status-pill" data-kind="connecting">Connecting…</div>
+      <div class="telemetry">
+        <div>
+          <div class="val"><span id="speed-readout">0</span></div>
+          <div class="unit">KM/H · <span id="ping-readout">—</span></div>
+        </div>
+        <div class="gear-mini" id="gear-readout">N</div>
+      </div>
+    </div>
+
+    <div class="steer-wrap">
+      <div id="steer-pad">
+        <div class="steer-label">STEER</div>
+        <div class="steer-mid"></div>
+        <div class="steer-arrow" id="steer-arrow-l">◀</div>
+        <div class="steer-arrow" id="steer-arrow-r">▶</div>
+        <div id="steer-dot"></div>
+      </div>
+      <div id="steer-wheel"></div>
+
+      <div id="tilt-row" hidden>
+        <div class="tilt-meter"><div id="tilt-meter-fill"></div></div>
+        <div class="tilt-tools">
+          <button class="mini-btn" id="btn-calibrate">CALIBRATE</button>
+          <label class="mini-btn" style="display:inline-flex; align-items:center; gap:.55rem;">
+            GAIN <input type="range" id="tilt-gain" min="0.4" max="2" step="0.1" value="1">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="pedal-row">
+      <div class="ctrl-side">
+        <button class="side-btn" id="btn-mode">USE TILT STEERING</button>
+      </div>
+      <button class="pedal" id="pedal-brake">BRAKE</button>
+      <button class="pedal" id="pedal-gas">GAS</button>
+      <div class="ctrl-side">
+        <button class="side-btn" id="btn-boost">BOOST</button>
+        <button class="side-btn" id="btn-color">COLOUR</button>
+        <button class="side-btn" id="btn-cam">CAM</button>
+        <button class="side-btn" id="btn-reset">RESET</button>
+      </div>
+    </div>
+
+    <div id="flash"></div>
+  </div>
+
+  <script src="./js/controller.js"></script>
+</body>
+</html>
