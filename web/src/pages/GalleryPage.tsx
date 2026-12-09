@@ -39,7 +39,7 @@ export default function GalleryPage() {
           <div className="page-intro__meta">
             <span className="label">07 works</span>
             <span className="label">Original covers</span>
-            <span className="label">Drag · scroll · arrows</span>
+            <span className="label gallery-page__hint">Drag · swipe · arrows</span>
           </div>
         </div>
       </section>

@@ -18,10 +18,35 @@ export default function Contact() {
   })
 
   const [state, setState] = useState<FormState>('idle')
+  const [copied, setCopied] = useState(false)
   const [fields, setFields] = useState({ name: '', email: '', subject: 'Collaboration', message: '' })
 
   const update = (k: keyof typeof fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setFields((f) => ({ ...f, [k]: e.target.value }))
+
+  // the same note, ready to leave in whichever way is working: a mail app or
+  // a paste into any inbox
+  const asMailto = () => {
+    const body = `From: ${fields.name} <${fields.email}>\n\n${fields.message}\n`
+    return `mailto:${SITE.email}?subject=${encodeURIComponent(`[officialxandy.github.io] ${fields.subject}`)}&body=${encodeURIComponent(body)}`
+  }
+
+  const copyNote = async () => {
+    const text = `To: ${SITE.email}\nFrom: ${fields.name} <${fields.email}>\nSubject: [officialxandy.github.io] ${fields.subject}\n\n${fields.message}`
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // older browsers: fall back to a selectable field
+      const ta = document.createElement('textarea')
+      ta.value = text
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      ta.remove()
+    }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 4000)
+  }
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -81,7 +106,16 @@ export default function Contact() {
             {state === 'sent' ? (
               <div className="contact-form__done" role="status">
                 <p className="serif-italic contact-form__done-title">Thank you — your note is on its way.</p>
-                <p>I will reply to the address you left. If it is urgent, email me directly at {SITE.email}.</p>
+                <p>
+                  I read everything and reply to the address you left. If it is urgent, or you would rather write
+                  from your own inbox, send it straight to{' '}
+                  <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+                </p>
+                <div className="contact-form__fallbacks">
+                  <a className="btn btn--ghost" href={asMailto()}>
+                    Keep a copy in my mail app <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
             ) : (
               <>
@@ -126,10 +160,23 @@ export default function Contact() {
                   </p>
                 </div>
                 {state === 'error' && (
-                  <p className="contact-form__error" role="alert">
-                    The form could not send just now. Please email me directly at{' '}
-                    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-                  </p>
+                  <div className="contact-form__error" role="alert">
+                    <p>
+                      The form could not send just now — your note is still here, so nothing is lost. Send it a
+                      different way:
+                    </p>
+                    <div className="contact-form__fallbacks">
+                      <a className="btn btn--ghost" href={asMailto()}>
+                        Open in my mail app <span aria-hidden="true">↗</span>
+                      </a>
+                      <button type="button" className="btn btn--ghost" onClick={copyNote}>
+                        {copied ? 'Copied' : 'Copy the note'}
+                      </button>
+                      <a className="contact-form__direct" href={`mailto:${SITE.email}`}>
+                        {SITE.email}
+                      </a>
+                    </div>
+                  </div>
                 )}
               </>
             )}

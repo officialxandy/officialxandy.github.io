@@ -148,12 +148,28 @@
 }
 
 .contact-form__error {
+  display: grid;
+  gap: 0.85rem;
   font-size: var(--step--1);
   color: var(--clay);
 }
 
 .contact-form__error a {
   color: inherit;
+}
+
+/* a failed send must always offer a second road out */
+.contact-form__fallbacks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.contact-form__direct {
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .contact-form__done {

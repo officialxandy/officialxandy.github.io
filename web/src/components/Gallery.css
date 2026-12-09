@@ -102,11 +102,30 @@
   overflow: hidden;
   margin-top: clamp(0.5rem, 2vw, 1.5rem);
   cursor: grab;
-  touch-action: pan-y;
+  /* The wall owns horizontal gestures; vertical swipes still scroll the page,
+     so a visitor can leave the stage without being trapped on it. `pan-y` was
+     letting the browser claim the horizontal pan and cancel it mid-swipe. */
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
 }
 
 .gallery.is-dragging .gallery__stage {
   cursor: grabbing;
+}
+
+/* the hint should speak the language of the device in hand */
+.gallery__hint-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .gallery__hint-pointer {
+    display: none;
+  }
+
+  .gallery__hint-touch {
+    display: inline;
+  }
 }
 
 .gallery__light {

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import PageTransition from './components/PageTransition'
 import { SiteFooter, SiteHeader } from './components/Chrome'
@@ -47,14 +47,30 @@ function SuspenseBoundaryReset({
  * route has finished growing the document.
  */
 function ScrollManager() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navType = useNavigationType()
+  const lastPath = useRef(pathname)
+  const lastSearch = useRef(search)
 
   useEffect(() => {
-    // new pages start at the top; back/forward keep the browser's own restoration
+    const pathChanged = lastPath.current !== pathname
+    const searchChanged = lastSearch.current !== search
+    lastPath.current = pathname
+    lastSearch.current = search
+
+    // back/forward keep the browser's own restoration
     if (navType === 'POP' || window.location.hash) return
-    window.scrollTo(0, 0)
-  }, [pathname, navType])
+
+    if (pathChanged) {
+      window.scrollTo(0, 0)
+      return
+    }
+    // Staying on the same page. `?on=slug` is the wall remembering which frame
+    // you stand in front of — state, not a journey, so the reader must not
+    // move. Anything else on the same path (the nav link for the page you are
+    // already on) is a deliberate "take me back to the top".
+    if (!searchChanged) window.scrollTo(0, 0)
+  }, [pathname, search, navType])
 
   return null
 }

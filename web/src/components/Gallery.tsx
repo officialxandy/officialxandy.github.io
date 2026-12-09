@@ -145,17 +145,47 @@ export default function Gallery({ items, basePath }: Props) {
   }, [goTo, count])
 
   /* ---------------- pointer drag ---------------------------------------- */
-  const drag = useRef({ id: -1, x0: 0, y0: 0, x: 0, moved: 0, active: false, t0: 0, suppressed: false })
+  // One gesture object drives both mouse and touch. Touch is the important
+  // case: the browser will cancel a pan mid-gesture unless the wall tells it
+  // up front (touch-action) that the gesture belongs to us, and pointer
+  // capture is deliberately not used because a captured touch can be revoked
+  // by the compositor (lostpointercapture) halfway through a swipe.
+  const drag = useRef({
+    id: -1,
+    x0: 0,
+    y0: 0,
+    x: 0,
+    moved: 0,
+    active: false,
+    t0: 0,
+    suppressed: false,
+    axis: '' as '' | 'x' | 'y',
+  })
   const [dragX, setDragX] = useState(0)
+
+  const resetDrag = useCallback(() => {
+    const d = drag.current
+    d.active = false
+    d.id = -1
+    d.axis = ''
+    setDragging(false)
+    setDragX(0)
+    window.setTimeout(() => {
+      setGrabbed(false)
+    }, 240)
+  }, [])
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     const d = drag.current
+    // a new press always starts clean, so a swallowed click can never linger
+    d.suppressed = false
     d.id = e.pointerId
     d.x0 = d.x = e.clientX
     d.y0 = e.clientY
     d.moved = 0
     d.active = true
+    d.axis = ''
     d.t0 = performance.now()
     setDragging(true)
   }
@@ -163,38 +193,54 @@ export default function Gallery({ items, basePath }: Props) {
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d.active || e.pointerId !== d.id) return
+    const totalX = e.clientX - d.x0
+    const totalY = e.clientY - d.y0
+    // Decide the axis once, after a small dead zone. Until then we stay out of
+    // the way, so a vertical scroll that merely brushes the wall still scrolls.
+    if (!d.axis) {
+      if (Math.abs(totalX) < 6 && Math.abs(totalY) < 6) return
+      d.axis = Math.abs(totalX) > Math.abs(totalY) ? 'x' : 'y'
+      if (d.axis === 'x') setGrabbed(true)
+    }
+    if (d.axis !== 'x') return
     const dx = e.clientX - d.x
     d.x = e.clientX
     d.moved += Math.abs(dx)
-    const horizontal = Math.abs(e.clientX - d.x0) > Math.abs(e.clientY - d.y0) + 2
-    if (d.moved > 6 && horizontal) {
-      if (!grabbed) setGrabbed(true)
-      try {
-        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-      } catch {
-        /* no-op */
-      }
-      setDragX(clamp((e.clientX - d.x0) * 0.85, -fw, fw))
-    }
+    setDragX(clamp(totalX * 0.85, -fw, fw))
   }
 
   const endDrag = () => {
     const d = drag.current
     if (!d.active) return
-    d.active = false
-    setDragging(false)
+    const horizontal = d.axis === 'x'
     const travel = d.x - d.x0
     const velocity = Math.abs(travel) / Math.max(1, performance.now() - d.t0)
-    const flick = Math.abs(travel) > Math.min(120, fw * 0.32) || (velocity > 0.42 && Math.abs(travel) > 24)
+    const flick =
+      horizontal &&
+      (Math.abs(travel) > Math.min(110, fw * 0.28) || (velocity > 0.35 && Math.abs(travel) > 20))
     if (flick) {
+      // A swipe that ends on the wall is a deliberate move, not a tap. Step one
+      // frame and remember the gesture so the click a browser may synthesise
+      // afterwards is swallowed — otherwise swiping over the centre frame would
+      // open its project page. The flag clears on the next real press.
       goTo(activeRef.current + (travel < 0 ? 1 : -1))
       d.suppressed = true
-    }
-    setDragX(0)
-    window.setTimeout(() => {
+      d.active = false
+      setDragX(0)
+      setDragging(false)
       setGrabbed(false)
-      d.suppressed = false
-    }, 260)
+      return
+    }
+    resetDrag()
+  }
+
+  // If the gesture was a swipe, block the click so it cannot open a project.
+  const onStageClickCapture = (e: React.MouseEvent) => {
+    if (drag.current.suppressed) {
+      e.preventDefault()
+      e.stopPropagation()
+      drag.current.suppressed = false
+    }
   }
 
   /* ---------------- keyboard (while the wall is on screen) ---------------- */
@@ -288,7 +334,8 @@ export default function Gallery({ items, basePath }: Props) {
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4">
             <path d="M9 6 4 12l5 6M15 6l5 6-5 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Drag · scroll · arrow keys
+          <span className="gallery__hint-touch">Swipe</span>
+          <span className="gallery__hint-pointer">Drag · scroll · arrow keys</span>
         </div>
       </div>
 
@@ -300,7 +347,7 @@ export default function Gallery({ items, basePath }: Props) {
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          onPointerLeave={() => drag.current.active && endDrag()}
+          onClickCapture={onStageClickCapture}
         >
           <span className="gallery__light" aria-hidden="true" />
           <span className="gallery__floor" aria-hidden="true" />

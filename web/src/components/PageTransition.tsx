@@ -14,14 +14,15 @@ export default function PageTransition({ children }: { children: React.ReactNode
 
   useEffect(() => {
     if (location.pathname === displayed.pathname) {
+      // Same page. Only the hash can ask the reader to move — a `?on=slug`
+      // update is the wall remembering which frame you stand in front of, and
+      // a history key can change without the page changing at all (the router
+      // re-keys a replace), so neither is allowed to reset scroll here.
       if (location.hash) {
         const t = window.setTimeout(() => {
           document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }, 260)
         return () => window.clearTimeout(t)
-      }
-      if (location.pathname !== '/' || location.key !== displayed.key) {
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       }
       setDisplayed(location)
       return
