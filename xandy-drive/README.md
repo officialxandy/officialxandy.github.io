@@ -22,19 +22,24 @@ this one website. No app, no install, no backend server.
 
 ## Controls
 
-- **Phone (PS5-style gamepad):** left stick = steering, right stick = free-look camera,
-  **L2/R2** = analog brake/gas, **L1** = drift handbrake, **R1 / ✕** = boost,
-  **△** = horn, **□** = colour, **○** = camera, D-pad = reset / glance / sound,
-  touchpad = slide steering (tap = honk). Gyro tilt steering optional (TILT MODE).
-- **Keyboard (fallback):** WASD / arrows, `Shift` boost, `Space` drift, `H` horn,
-  `R` reset, `C` colour, `V` camera.
+- **Phone (PS5-style gamepad):** left stick = steering (invertible), right stick = free-look
+  camera, **L2/R2** = analog brake/gas (slide to modulate), **L1** = drift handbrake,
+  **R1 / ✕** = boost, **△** = horn, **□** = colour, **○** = camera,
+  D-pad = reset / **switch car** / sound, touchpad = slide steering (tap = honk).
+  Gyro tilt steering optional (TILT MODE, with calibrate + gain + steer-invert).
+- **Keyboard (fallback):** WASD / arrows, `Shift` boost, `Space` drift, `Q` / `E` switch car,
+  `C` colour, `H` horn, `R` reset, `V` camera.
 
 ## Game features
 
+- **A garage of four real licensed supercars** — Ferrari 458 Italia, Audi R8 V10 Plus,
+  Bugatti Chiron Super Sport, Chevrolet Camaro SS. Switch on the fly (HUD button,
+  `Q`/`E`, or D-pad ◀▶ on the phone). Each car has its own mass, top speed and handling.
+- Real mixed AI rival grid (every rival is a licensed model — never the placeholder car)
 - Engine + tyre-squeal synth audio (WebAudio), horn, sound toggle
-- AI rival cars racing the circuit, minimap, best-lap timer (saved locally)
-- Free-look camera (right stick / D-pad glances), body roll, brake lights
-- Phone rumble feedback on collisions and off-road
+- Minimap, best-lap timer (saved locally), gear/speed telemetry to the phone
+- Free-look camera (right stick), body roll, brake lights, headlight glows
+- Phone rumble feedback on collisions and off-road (with screen flash)
 - Arcade physics: speed-sensitive steering, boost, reverse, off-road drag
 
 ## Tech
@@ -43,6 +48,8 @@ this one website. No app, no install, no backend server.
 - **Ferrari 458 Italia** GLB model (Draco-compressed) — by
   [vicent091036 on Sketchfab](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6),
   shipped with the three.js examples
+- **Audi R8 V10 Plus / Bugatti Chiron Super Sport / Chevrolet Camaro SS** GLB models —
+  from the [Nitches car pack](https://github.com/Aleksandr-pro/Nitches) (free 3D vehicle models)
 - **PeerJS 1.5** — WebRTC data channels
 - **qrcode-generator** — pairing QR codes
 

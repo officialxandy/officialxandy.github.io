@@ -295,6 +295,25 @@ button { font-family: inherit; cursor: pointer; }
 }
 .lap-box b { color: var(--gold); }
 .lap-box span { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 0.22rem; }
+@keyframes stick-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-4px, 2px); }
+  50% { transform: translate(4px, -2px); }
+  75% { transform: translate(-2px, -2px); }
+}
+.stick.shake { animation: stick-shake 0.22s ease; }
+
+.car-chip {
+  align-self: center;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.34rem 0.85rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: rgba(10, 13, 20, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.72rem; letter-spacing: 0.08em;
+  white-space: nowrap;
+}
 .lap-box .lap-best b { color: var(--green); }
 
 #minimap {
@@ -707,7 +726,7 @@ button { font-family: inherit; cursor: pointer; }
 #flash.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-height: 420px) {
-  .gp-col { padding-top: clamp(56px, 16vh, 110px); }
+  .gp-col { padding-top: clamp(84px, 18vh, 116px); }
   .stick { width: 96px; height: 96px; }
   .dpad { width: 100px; height: 100px; }
   .dp { width: 34px; height: 34px; }
