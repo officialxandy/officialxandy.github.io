@@ -35,6 +35,8 @@ const KEEP = new Set([
   '.nojekyll',
   '.gitignore',
   'CNAME',
+  'vercel.json',
+  'netlify.toml',
 ])
 
 if (!process.argv.includes('--no-build')) {

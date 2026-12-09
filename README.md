@@ -138,7 +138,9 @@ app — so `/gallery/xandycore` and `/archive/ozidi-saga` work as direct links.
 `netlify.toml` and `vercel.json` are included:
 
 - Netlify: base `web`, publish `web/dist`, SPA redirect.
-- Vercel: build the `web` directory, output `dist`, SPA rewrite.
+- Vercel: import this repository with **no build command and no output directory** — the root
+  `vercel.json` serves the committed build as static files and rewrites app routes. A `web/`
+  project (root `web`, output `dist`) also works.
 
 ---
 
