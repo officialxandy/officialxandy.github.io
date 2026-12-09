@@ -1,0 +1,117 @@
+.gallery-intro {
+  padding-top: calc(var(--nav-h) + clamp(2.5rem, 7vw, 5.5rem));
+  padding-bottom: clamp(1.5rem, 4vw, 3rem);
+  background: var(--room);
+}
+
+.gallery-intro .page-intro__title {
+  margin-top: 1rem;
+  font-size: clamp(2.8rem, 8.5vw, 7rem);
+}
+
+.gallery-index {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.catalogue {
+  border-top: 1px solid var(--line);
+}
+
+.catalogue__row {
+  border-bottom: 1px solid var(--line);
+}
+
+.catalogue__row > a {
+  display: grid;
+  grid-template-columns: 3rem 4.2rem minmax(0, 1.25fr) minmax(0, 0.9fr) auto 1.5rem;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  align-items: center;
+  padding-block: 0.9rem;
+  text-decoration: none;
+  transition: background 0.4s var(--ease-out), padding-left 0.4s var(--ease-out);
+}
+
+.catalogue__row > a:hover {
+  background: rgba(27, 30, 29, 0.03);
+  padding-left: 8px;
+}
+
+.catalogue__num {
+  font-size: var(--step--2);
+  font-variation-settings: 'wdth' 75;
+  letter-spacing: 0.16em;
+  color: var(--grey);
+}
+
+.catalogue__thumb {
+  display: block;
+  width: 4.2rem;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.catalogue__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.catalogue__row > a:hover .catalogue__thumb img {
+  transform: scale(1.06);
+}
+
+.catalogue__title {
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.catalogue__cat {
+  font-size: var(--step--1);
+  color: var(--grey);
+}
+
+.catalogue__arrow {
+  font-size: 0.9rem;
+  color: var(--grey);
+  transition: transform 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+
+.catalogue__row > a:hover .catalogue__arrow {
+  transform: translate(2px, -2px);
+  color: var(--green-deep);
+}
+
+.catalogue__note {
+  margin-top: 2rem;
+  font-size: var(--step--1);
+  color: var(--grey);
+  max-width: 60ch;
+}
+
+@media (max-width: 820px) {
+  .catalogue__row > a {
+    grid-template-columns: 2.2rem 3.4rem minmax(0, 1fr) 1.25rem;
+    row-gap: 0.35rem;
+  }
+  .catalogue__cat {
+    grid-column: 3;
+    font-size: var(--step--2);
+  }
+  .catalogue__row .status {
+    grid-column: 3;
+  }
+  .catalogue__arrow {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+}
+
+.gallery-skeleton {
+  height: clamp(420px, 62vh, 640px);
+  background: linear-gradient(180deg, var(--room), var(--room-deep));
+  border-top: 1px solid var(--line-soft);
+}
