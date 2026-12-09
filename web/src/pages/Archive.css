@@ -1,0 +1,212 @@
+.archive-intro {
+  padding-top: calc(var(--nav-h) + clamp(2.5rem, 7vw, 5.5rem));
+  padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  background: var(--room);
+}
+
+.archive-intro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: end;
+}
+
+.archive-intro__grid .page-intro__title {
+  margin-top: 1rem;
+  font-size: clamp(2.7rem, 8.4vw, 7rem);
+}
+
+.archive-intro__grid em {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--green-deep);
+}
+
+.archive-intro__lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 44ch;
+}
+
+.archive-intro__note {
+  margin-top: 1.25rem;
+  font-size: var(--step--1);
+  color: var(--grey);
+}
+
+.archive-intro__note code {
+  color: var(--ink-soft);
+}
+
+.archive-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 2.5rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.archive-grid {
+  background: var(--paper);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.archive-grid__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3.5vw, 3rem) clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+.archive-card--wide {
+  grid-column: span 2;
+}
+
+.archive-card__link {
+  display: grid;
+  gap: 0.5rem;
+  text-decoration: none;
+  height: 100%;
+  align-content: start;
+}
+
+.archive-card__art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.archive-card__art img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease-out);
+}
+
+.archive-card--wide .archive-card__art img {
+  aspect-ratio: 16 / 10;
+  background: var(--room-deep);
+}
+
+.archive-card__link:hover .archive-card__art img {
+  transform: scale(1.035);
+}
+
+.archive-card__index {
+  position: absolute;
+  left: 0.9rem;
+  top: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  font-variation-settings: 'wdth' 75;
+}
+
+.archive-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.archive-card__cat {
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.archive-card__title {
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  margin-top: 0.15rem;
+}
+
+.archive-card--wide .archive-card__title {
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+}
+
+.archive-card__summary {
+  font-size: var(--step--1);
+  color: var(--grey);
+  line-height: 1.55;
+  max-width: 46ch;
+}
+
+.archive-card__cta {
+  margin-top: 0.5rem;
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.3rem;
+  justify-self: start;
+  transition: border-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+}
+
+.archive-card__link:hover .archive-card__cta {
+  color: var(--green-deep);
+  border-color: var(--green);
+}
+
+.archive-future {
+  background: var(--ivory);
+  border-top: 1px solid var(--line);
+}
+
+.archive-future__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.24fr) minmax(0, 0.76fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.archive-future__copy {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  line-height: 1.42;
+  max-width: 52ch;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 980px) {
+  .archive-intro__grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .archive-grid__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .archive-card--wide {
+    grid-column: span 2;
+  }
+  .archive-future__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .archive-grid__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .archive-card--wide {
+    grid-column: auto;
+  }
+  .archive-card--wide .archive-card__art img {
+    aspect-ratio: 4 / 5;
+  }
+}

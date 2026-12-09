@@ -1,0 +1,72 @@
+/* ==========================================================================
+   App-level motion
+   ========================================================================== */
+
+.page {
+  will-change: opacity, transform;
+}
+
+.page--in {
+  animation: page-in 0.9s var(--ease-out) both;
+}
+
+.page--out {
+  animation: page-out 0.32s var(--ease-in-out) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+#main {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page--in,
+  .page--out {
+    animation: none;
+  }
+}
+
+.route-fallback {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+}
+
+.route-fallback span {
+  width: 46px;
+  height: 1px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+}
+
+.route-fallback span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: left;
+  animation: curtain-bar 1.4s var(--ease-in-out) infinite;
+}
+
+/* hold the viewport height while a route chunk streams in */
+main.is-pending {
+  min-height: 78vh;
+}

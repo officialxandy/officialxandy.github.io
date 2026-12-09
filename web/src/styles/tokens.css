@@ -1,0 +1,57 @@
+/* ==========================================================================
+   OFFICIAL XANDY — design tokens
+   An editorial gallery palette: pale lavender-grey rooms, warm white mounts,
+   charcoal type and a quiet green used only where it earns its place.
+   ========================================================================== */
+
+:root {
+  /* surface */
+  --room: #eae6ee;          /* the gallery wall */
+  --room-deep: #e2dde7;     /* wall in shadow */
+  --paper: #f6f4f0;         /* warm white / mount board */
+  --ivory: #f1ede4;         /* ivory */
+  --ink: #1b1e1d;           /* charcoal */
+  --ink-soft: #3a3f3d;
+  --grey: #605c58;          /* muted grey text — tuned to pass AA on the wall */
+  --grey-light: #8a857f;
+  --line: rgba(27, 30, 29, 0.14);
+  --line-soft: rgba(27, 30, 29, 0.08);
+  --line-invert: rgba(246, 244, 240, 0.16);
+  --green: #4f6b58;         /* muted green accent */
+  --green-deep: #354c3d;
+  --green-wash: #dde3dc;
+  --clay: #a4552f;          /* rare warm accent, for the living things */
+  --focus: #4f6b58;
+
+  /* type */
+  --sans: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --serif: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', serif;
+
+  --step--2: clamp(0.66rem, 0.64rem + 0.1vw, 0.72rem);
+  --step--1: clamp(0.78rem, 0.75rem + 0.14vw, 0.86rem);
+  --step-0: clamp(0.95rem, 0.92rem + 0.18vw, 1.06rem);
+  --step-1: clamp(1.12rem, 1.05rem + 0.4vw, 1.38rem);
+  --step-2: clamp(1.32rem, 1.16rem + 0.8vw, 1.85rem);
+  --step-3: clamp(1.6rem, 1.28rem + 1.5vw, 2.6rem);
+  --step-4: clamp(2rem, 1.4rem + 2.7vw, 3.75rem);
+  --step-5: clamp(2.6rem, 1.55rem + 4.6vw, 5.6rem);
+  --step-6: clamp(3.1rem, 1.4rem + 7.4vw, 8.4rem);
+
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --page: 1440px;
+  --nav-h: 78px;
+
+  /* motion — restrained, cinematic */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-gallery: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
