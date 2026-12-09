@@ -1,14 +1,13 @@
 {
   "name": "OFFICIAL XANDY — Francis Chinonso Ikedinobi",
   "short_name": "OFFICIAL XANDY",
-  "description": "Technology enthusiast, software and web developer, AI developer and digital content creator. Building technology, creating possibilities, shaping tomorrow.",
+  "description": "The digital exhibition of Francis Chinonso Ikedinobi — websites, 3D experiences, AI experiments and African folklore.",
   "start_url": "/",
-  "display": "browser",
-  "background_color": "#0a0d14",
-  "theme_color": "#0a0d14",
+  "display": "standalone",
+  "background_color": "#eae6ee",
+  "theme_color": "#eae6ee",
   "icons": [
-    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

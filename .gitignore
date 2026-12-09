@@ -1,0 +1,10 @@
+# dependencies and build output of the source project
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+web/.tooling
+web/design/node_modules
+node_modules/
+.DS_Store
+
+*.tsbuildinfo

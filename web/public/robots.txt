@@ -1,0 +1,6 @@
+# OFFICIAL XANDY — officialxandy.github.io
+User-agent: *
+Allow: /
+
+# Standalone experiments keep their own (unchanged) rules; the main site is open.
+Sitemap: https://officialxandy.github.io/sitemap.xml

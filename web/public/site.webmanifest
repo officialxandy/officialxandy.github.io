@@ -1,0 +1,13 @@
+{
+  "name": "OFFICIAL XANDY — Francis Chinonso Ikedinobi",
+  "short_name": "OFFICIAL XANDY",
+  "description": "The digital exhibition of Francis Chinonso Ikedinobi — websites, 3D experiences, AI experiments and African folklore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eae6ee",
+  "theme_color": "#eae6ee",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
