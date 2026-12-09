@@ -1,449 +1,442 @@
-/* ============================================================
-   XANDY DRIVE — PS5-style phone gamepad
-   Left stick = steer · Right stick = look · L2/R2 = brake/gas
-   L1 = drift · R1/✕ = boost · △ = horn · □ = colour · ○ = camera
-   D-pad: ▲ reset · ◀▶ glance · ▼ sound · Touchpad = steer/honk
-   ============================================================ */
+/* Xandy Drive — PS5-style phone gamepad controller (v3).
+   L2/R2 = brake / gas (slide to modulate) · left stick = steer · R1/✕ = boost
+   L1 = drift · △ horn · □ colour · ○ cam · D-pad = reset / car / sound
+   touchpad: slide to steer, tap to honk · TILT mode: steer by tilting the phone */
 (function () {
   'use strict';
 
-  var $ = function (id) { return document.getElementById(id); };
-  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  /* ---------------- shared state ---------------- */
-  var input = { s: 0, th: 0, br: 0, b: false, hb: false, lk: 0 };
-  var tiltMode = false;
-  var tiltGain = 1.0;
-  var tiltZero = 0;
-  var soundOn = true;
-  var net = null;
-  var connected = false;
+  const net = new CarNet();
+  window.net = net;
 
-  var screenConnect = $('screen-connect');
-  var screenDrive = $('screen-drive');
-  var connDetail = $('conn-detail');
-  var stageMini = $('stage-mini');
+  const screenConnect = $('screen-connect');
+  const screenDrive = $('screen-drive');
 
-  function setStage(text) {
-    if (connDetail) connDetail.textContent = text || '';
+  function showDrive() {
+    if (screenConnect) screenConnect.hidden = true;
+    if (screenDrive) screenDrive.hidden = false;
+    checkOrient();
+    requestWake();
+  }
+
+  /* ------------------------------ pairing ------------------------------ */
+  const statusPill = $('status-pill');
+  const stageMini = $('stage-mini');
+
+  function setPairStatus(kind, text) {
+    if (statusPill) {
+      statusPill.dataset.kind = kind === 'ok' ? 'connected' : kind;
+      statusPill.textContent =
+        kind === 'ok' ? 'CONNECTED' :
+        kind === 'bad' ? 'OFFLINE' :
+        kind === 'reconnecting' ? 'RECONNECTING' : 'CONNECTING…';
+    }
     if (stageMini) stageMini.textContent = text || '';
+    const err = $('connect-error');
+    if (err && kind === 'bad') err.textContent = text || 'Could not connect.';
   }
 
-  function vibrate(pattern) {
-    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
-  }
-
-  function flash(msg) {
-    var el = $('flash');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(flash._t);
-    flash._t = setTimeout(function () { el.classList.remove('show'); }, 900);
-  }
-
-  function showScreen(which) {
-    screenConnect.hidden = which !== 'connect';
-    screenDrive.hidden = which !== 'drive';
-  }
-
-  /* ---------------- pairing (unchanged behaviour) ---------------- */
-  var codeInput = $('code-input');
-  var connectBtn = $('connect-btn');
-  var connectError = $('connect-error');
-  var statusPill = $('status-pill');
-
-  var hash = (location.hash || '').replace('#', '').trim().toUpperCase();
-  if (/^[A-Z0-9]{4}$/.test(hash)) codeInput.value = hash;
-
-  function setStatus(kind, msg) {
-    statusPill.dataset.kind = kind;
-    var labels = {
-      connecting: 'Connecting…',
-      connected: 'Connected',
-      reconnecting: msg || 'Reconnecting…',
-      error: msg || 'Problem'
-    };
-    statusPill.textContent = labels[kind] || msg || '';
-  }
-
-  connectBtn.addEventListener('click', function () {
-    var code = codeInput.value.trim().toUpperCase();
-    if (code.length !== 4) {
-      connectError.textContent = 'Enter the 4-letter code from the game screen.';
+  function connectWith(codeRaw) {
+    const code = String(codeRaw || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(code)) {
+      const err = $('connect-error');
+      if (err) err.textContent = 'Type the 4-letter room code from the game screen.';
       return;
     }
-    connectError.textContent = '';
-    connectBtn.disabled = true;
-    connectBtn.textContent = 'Connecting…';
+    setPairStatus('wait', 'Connecting to ' + code + '…');
+    showDrive();
 
-    if (net) { try { net.close(); } catch (e) {} }
-
-    net = CarNet.join(code, {
-      onStage: setStage,
-      onStatus: function (kind, msg) {
-        if (kind === 'connected') {
-          connected = true;
-          connectBtn.disabled = false;
-          connectBtn.textContent = 'CONNECT';
-          showScreen('drive');
-          setStatus('connected');
-          vibrate(60);
-          startSendLoop();
-          requestWakeLock();
-        } else if (kind === 'error') {
-          connected = false;
-          connectBtn.disabled = false;
-          connectBtn.textContent = 'TRY AGAIN';
-          setStatus('error', msg);
-          connectError.textContent = msg;
-          showScreen('connect');
-        } else {
-          setStatus(kind, msg);
-          if (kind === 'reconnecting' && msg) connectError.textContent = msg;
+    net.join(code, {
+      onStatus: (kind, msg) => {
+        if (kind === 'connected') setPairStatus('ok', 'Linked to ' + code + ' — drive!');
+        else if (kind === 'reconnecting') setPairStatus('reconnecting', msg || 'Reconnecting…');
+        else if (kind === 'error') setPairStatus('bad', msg || 'Could not connect.');
+        else setPairStatus('wait', msg || 'Connecting…');
+      },
+      onStage: (text) => { if (stageMini) stageMini.textContent = text; },
+      onState: (msg) => {
+        const sp = $('speed-readout');
+        const gr = $('gear-readout');
+        if (sp) sp.textContent = String(Math.round(msg.sp || 0));
+        if (gr) gr.textContent = (msg.gear === -1 || msg.gear === 'R') ? 'R' : String(msg.gear || 'N');
+      },
+      onLatency: (ms) => {
+        const el = $('ping-readout');
+        if (el) el.textContent = Math.round(ms) + ' ms';
+      },
+      onCommand: (msg) => {
+        if (msg.c === 'rumble') {
+          if (soundOn && navigator.vibrate) navigator.vibrate(msg.v || 30);
+          flashScreen();
+          shakeStick();
         }
-      },
-      onState: function (msg) {
-        var el = $('speed-readout');
-        if (el) el.textContent = Math.round(msg.sp || 0);
-        var g = $('gear-readout');
-        if (g) g.textContent = msg.gear || 'N';
-      },
-      onLatency: function (ms) {
-        var el = $('ping-readout');
-        if (el) el.textContent = ms + ' ms';
-      },
-      onCommand: function (msg) {
-        if (msg && msg.c === 'rumble') vibrate(msg.v || 60);
       }
     });
-  });
-
-  codeInput.addEventListener('input', function () {
-    codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-    if (codeInput.value.length === 4) connectBtn.focus();
-  });
-  codeInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') connectBtn.click();
-  });
-
-  if (codeInput.value.length === 4) {
-    setTimeout(function () { connectBtn.click(); }, 250);
   }
 
-  /* ---------------- send loop (20 Hz) ---------------- */
-  function startSendLoop() {
-    if (startSendLoop._on) return;
-    startSendLoop._on = true;
-    setInterval(function () {
-      if (net && connected) net.sendInput(input);
-    }, 50);
+  const connectBtn = $('connect-btn');
+  if (connectBtn) connectBtn.addEventListener('click', () => connectWith(($('code-input') || {}).value));
+  const codeInput = $('code-input');
+  if (codeInput) codeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') connectWith(codeInput.value);
+  });
+
+  // deep link: control.html?code=ABCD (used by the QR on the game screen)
+  {
+    const qp = new URLSearchParams(location.search);
+    const code = (qp.get('code') || '').trim().toUpperCase();
+    if (code) {
+      if (codeInput) codeInput.value = code;
+      connectWith(code);
+    }
   }
 
-  function sendCmd(c, v) { if (net && connected) net.sendCommand(c, v); }
+  /* --------------------------- shared pad state --------------------------- */
+  const pad = {
+    steer: 0, throttle: 0, brake: 0,
+    boost: false, handbrake: false,
+    tilt: false, honk: 0, look: 0
+  };
+  const set = { invert: false, gain: 1 };
 
-  /* ============================================================
-     GAMEPAD WIDGETS
-     ============================================================ */
-
-  /* --- analog stick --- */
-  function makeStick(el, onChange) {
-    var knob = el.querySelector('.stick-knob');
-    var active = null;
-    var radius = function () { return el.clientWidth * 0.32; };
-
-    function place(x, y) {
-      knob.style.left = (50 + (x * 32)) + '%';
-      knob.style.top = (50 + (y * 32)) + '%';
-    }
-    function update(e) {
-      var rect = el.getBoundingClientRect();
-      var cx = rect.left + rect.width / 2;
-      var cy = rect.top + rect.height / 2;
-      var dx = (e.clientX - cx) / radius();
-      var dy = (e.clientY - cy) / radius();
-      var mag = Math.sqrt(dx * dx + dy * dy);
-      if (mag > 1) { dx /= mag; dy /= mag; }
-      place(dx, dy);
-      onChange(dx, dy);
-    }
-    function start(e) {
-      e.preventDefault();
-      active = e.pointerId;
-      el.setPointerCapture(e.pointerId);
-      el.classList.add('dragging');
-      update(e);
-    }
-    function end(e) {
-      if (active !== null && (!e || e.pointerId === active)) {
-        active = null;
-        el.classList.remove('dragging');
-        place(0, 0);
-        onChange(0, 0);
-      }
-    }
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointermove', function (e) { if (e.pointerId === active) update(e); });
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    return { set: place };
-  }
-
-  /* --- analog trigger (touch height = pressure) --- */
-  function makeTrigger(el, onChange) {
-    var fill = el.querySelector('.trig-fill');
-    function value(e) {
-      var rect = el.getBoundingClientRect();
-      var y = (e.clientY - rect.top) / rect.height;
-      return clamp(1.15 - y, 0.35, 1); // top = soft, bottom = full
-    }
-    function set(v) {
-      fill.style.height = (v * 100) + '%';
-      el.classList.toggle('active', v > 0.01);
-      onChange(v);
-    }
-    var active = null;
-    el.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      active = e.pointerId;
-      el.setPointerCapture(e.pointerId);
-      set(value(e));
+  function send() {
+    net.sendInput({
+      s: pad.steer, th: pad.throttle, br: pad.brake,
+      hb: pad.handbrake, b: pad.boost, lk: pad.look
     });
-    el.addEventListener('pointermove', function (e) {
-      if (e.pointerId === active) set(value(e));
-    });
-    function end(e) {
-      if (active !== null && (!e || e.pointerId === active)) {
-        active = null;
-        set(0);
-      }
+    if (pad.honk) {
+      net.sendCommand('horn');
+      pad.honk = 0;
     }
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    return { set: set };
+  }
+  setInterval(send, 50); // 20 Hz
+
+  /* --------------------------- pointer helpers --------------------------- */
+  // Every pad captures its pointer on down — taps still register when the
+  // finger drifts onto a neighbouring control (this was the main input bug).
+  function capture(el, e) {
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+  }
+  function release(el, e) {
+    try { el.releasePointerCapture(e.pointerId); } catch (err) { /* ok */ }
   }
 
-  /* --- hold button (boost / drift / horn) --- */
-  function bindHold(el, onDown, onUp) {
+  /* ---- analog stick (visual knob + value) ---- */
+  function bindStick(el, onMove, onEnd) {
     if (!el) return;
-    var press = function (e) {
-      e.preventDefault();
-      el.classList.add('active');
-      if (onDown) onDown();
+    const knob = el.querySelector('.stick-knob');
+    const setVisual = (nx, ny) => {
+      if (knob) knob.style.transform = 'translate(calc(-50% + ' + (nx * 26) + 'px), calc(-50% + ' + (ny * 26) + 'px))';
     };
-    var release = function (e) {
-      if (e) e.preventDefault();
-      el.classList.remove('active');
-      if (onUp) onUp();
-    };
-    el.addEventListener('pointerdown', press);
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
-    el.addEventListener('pointerleave', release);
-    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  }
-
-  /* --- tap button --- */
-  function bindTap(el, fn) {
-    if (!el) return;
-    el.addEventListener('pointerdown', function (e) {
+    const reset = () => setVisual(0, 0);
+    el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      el.classList.add('active');
-    });
-    var release = function () {
-      el.classList.remove('active');
-    };
-    el.addEventListener('pointerup', function () { release(); fn(); });
-    el.addEventListener('pointercancel', release);
-    el.addEventListener('pointerleave', release);
-    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  }
-
-  /* ---------------- wire the pad ---------------- */
-
-  // LEFT STICK = steering (ignored while tilt mode is on)
-  var steerVisual = { set: function () {} };
-  var lookVisual = { set: function () {} };
-  steerVisual = makeStick($('stick-l'), function (x) {
-    if (!tiltMode) {
-      input.s = clamp(x * 1.15, -1, 1);
-      renderSteer();
-    }
-  });
-  lookVisual = makeStick($('stick-r'), function (x) {
-    input.lk = Math.abs(x) < 0.12 ? 0 : clamp(x * 1.15, -1, 1);
-  });
-
-  // TRIGGERS
-  makeTrigger($('trig-r2'), function (v) { input.th = v; });
-  makeTrigger($('trig-l2'), function (v) { input.br = v; });
-
-  // BUMPERS
-  bindHold($('btn-l1'), function () { input.hb = true; vibrate(25); }, function () { input.hb = false; });
-  bindHold($('btn-r1'), function () { input.b = true; vibrate(25); }, function () { input.b = false; });
-
-  // FACE BUTTONS
-  bindHold($('btn-boost'), function () { input.b = true; }, function () { input.b = false; }); // ✕
-  bindHold($('btn-horn'), function () { sendCmd('horn'); vibrate(15); }, null);                 // △
-  bindTap($('btn-color'), function () { sendCmd('color'); flash('Next colour'); });            // □
-  bindTap($('btn-cam'), function () { sendCmd('cam'); flash('Camera'); });                     // ○
-
-  // D-PAD
-  bindTap($('dp-up'), function () { sendCmd('reset'); flash('Car reset'); vibrate(40); });
-  bindTap($('dp-down'), function () { toggleSound(); });
-  bindTap($('dp-left'), function () { sendCmd('glance', -1); });
-  bindTap($('dp-right'), function () { sendCmd('glance', 1); });
-
-  // TOUCHPAD — slide to steer, quick tap = honk
-  (function () {
-    var tp = $('touchpad');
-    var active = null;
-    var moved = 0;
-    function steerFrom(e) {
-      var rect = tp.getBoundingClientRect();
-      var x = (e.clientX - rect.left) / rect.width;
-      if (!tiltMode) {
-        input.s = clamp((x - 0.5) * 2.4, -1, 1);
-        renderSteer();
-      }
-    }
-    tp.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      active = e.pointerId;
-      moved = 0;
-      tp.setPointerCapture(e.pointerId);
-      tp.classList.add('active');
-      steerFrom(e);
-    });
-    tp.addEventListener('pointermove', function (e) {
-      if (e.pointerId === active) { moved += Math.abs(e.movementX || 1); steerFrom(e); }
-    });
-    function end(e) {
-      if (active !== null && (!e || e.pointerId === active)) {
-        if (moved < 8) sendCmd('horn'); // tap = honk
-        active = null;
-        tp.classList.remove('active');
-        if (!tiltMode) { input.s = 0; renderSteer(); }
-      }
-    }
-    tp.addEventListener('pointerup', end);
-    tp.addEventListener('pointercancel', end);
-  })();
-
-  /* ---------------- tilt mode (gyro steering) ---------------- */
-  function orientationAngle() {
-    if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
-    return window.orientation || 0;
-  }
-  function tiltValue(e) {
-    var a = ((orientationAngle() % 360) + 360) % 360;
-    if (a === 90) return -(e.beta || 0);
-    if (a === 270) return (e.beta || 0);
-    return (e.gamma || 0);
-  }
-  function onDeviceOrientation(e) {
-    if (!tiltMode || e.gamma === null) return;
-    var v = tiltValue(e) - tiltZero;
-    input.s = clamp((v / 22) * tiltGain, -1, 1);
-    renderSteer();
-    var el = $('tilt-meter-fill');
-    if (el) el.style.width = (50 + input.s * 48) + '%';
-    steerVisual.set(input.s * 0.9, 0);
-  }
-
-  $('btn-mode').addEventListener('click', function () {
-    if (!tiltMode) {
-      var attach = function () {
-        var calibOnce = function (e) {
-          tiltZero = tiltValue(e);
-          window.removeEventListener('deviceorientation', calibOnce);
-          window.addEventListener('deviceorientation', onDeviceOrientation);
-        };
-        window.addEventListener('deviceorientation', calibOnce);
-        tiltMode = true;
-        $('btn-mode').classList.add('on');
-        $('btn-mode').textContent = 'TILT: ON';
-        $('tilt-row').hidden = false;
-        flash('Tilt steering on');
+      capture(el, e);
+      const handle = (ev) => {
+        const r = el.getBoundingClientRect();
+        const nx = clamp(((ev.clientX - r.left) / r.width - 0.5) * 2.2, -1, 1);
+        const ny = clamp(((ev.clientY - r.top) / r.height - 0.5) * 2.2, -1, 1);
+        setVisual(nx, ny);
+        onMove(nx, ny);
       };
-      if (typeof DeviceOrientationEvent !== 'undefined' &&
-          typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(function (state) {
-          if (state === 'granted') attach();
-          else flash('Motion permission denied');
-        }).catch(function () { flash('Motion sensors unavailable'); });
-      } else if ('DeviceOrientationEvent' in window) {
-        attach();
-      } else {
-        flash('No motion sensors — use the stick');
-      }
-    } else {
-      window.removeEventListener('deviceorientation', onDeviceOrientation);
-      tiltMode = false;
-      $('btn-mode').classList.remove('on');
-      $('btn-mode').textContent = 'TILT MODE';
-      $('tilt-row').hidden = true;
-      input.s = 0;
-      steerVisual.set(0, 0);
-      renderSteer();
-    }
-  });
+      handle(e);
+      const move = (ev) => handle(ev);
+      const up = (ev) => {
+        release(el, ev);
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        reset();
+        onEnd();
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    reset();
+  }
 
-  $('btn-calibrate').addEventListener('click', function () {
-    var set = function (e) {
-      tiltZero = tiltValue(e);
-      window.removeEventListener('deviceorientation', set);
-      flash('Calibrated');
+  /* ---- hold button (boost / drift) ---- */
+  function bindHold(id, onDown, onUp) {
+    const el = $(id);
+    if (!el) return;
+    const down = (e) => {
+      e.preventDefault();
+      capture(el, e);
+      el.classList.add('active');
+      onDown();
     };
-    window.addEventListener('deviceorientation', set);
-    setTimeout(function () { window.removeEventListener('deviceorientation', set); }, 900);
+    const up = (e) => {
+      release(el, e);
+      el.classList.remove('active');
+      onUp();
+    };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', (e) => { if (el.classList.contains('active')) up(e); });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  /* ---- tap button ---- */
+  function bindTap(id, fn) {
+    const el = $(id);
+    if (!el) return;
+    let x0 = 0, y0 = 0;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      capture(el, e);
+      x0 = e.clientX; y0 = e.clientY;
+      el.classList.add('active');
+    });
+    const end = (e) => {
+      release(el, e);
+      el.classList.remove('active');
+      if (Math.hypot(e.clientX - x0, e.clientY - y0) < 30) fn();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', (e) => {
+      release(el, e);
+      el.classList.remove('active');
+    });
+    el.addEventListener('pointerleave', () => el.classList.remove('active'));
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  /* ---------------------------- trigger pads ---------------------------- */
+  /* value: 0.35 at the very top → 1.0 at the bottom (slide = modulation);
+     a quick tap without sliding still gives a 0.35 blip. */
+  function bindTrigger(id, apply) {
+    const el = $(id);
+    if (!el) return;
+    const fill = el.querySelector('.trig-fill');
+    const value = (e) => {
+      const r = el.getBoundingClientRect();
+      return 0.35 + 0.65 * clamp((e.clientY - r.top) / r.height, 0, 1);
+    };
+    const show = (v) => {
+      if (fill) fill.style.height = Math.round(clamp(v, 0, 1) * 100) + '%';
+      el.classList.toggle('active', v > 0.02);
+      apply(v);
+    };
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      capture(el, e);
+      show(value(e));
+      const move = (ev) => show(value(ev));
+      const up = (ev) => {
+        release(el, ev);
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        show(0);
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  bindTrigger('trig-l2', (v) => { pad.brake = v; });
+  bindTrigger('trig-r2', (v) => { pad.throttle = v; });
+
+  /* ------------------------------- sticks ------------------------------- */
+  bindStick($('stick-l'), (x, y) => {
+    if (!pad.tilt) pad.steer = clamp((set.invert ? -x : x) * 1.15, -1, 1);
+  }, () => {
+    if (!pad.tilt) pad.steer = 0;
   });
 
-  $('tilt-gain').addEventListener('input', function () {
-    tiltGain = parseFloat(this.value);
+  bindStick($('stick-r'), (x, y) => {
+    pad.look = clamp(x, -1, 1);
+  }, () => { pad.look = 0; });
+
+  /* ------------------------------ buttons ------------------------------ */
+  bindHold('btn-r1', () => { pad.boost = true; }, () => { pad.boost = false; });      // R1
+  bindHold('btn-boost', () => { pad.boost = true; }, () => { pad.boost = false; });   // ✕
+  bindHold('btn-l1', () => { pad.handbrake = true; }, () => { pad.handbrake = false; }); // L1
+
+  bindTap('btn-horn', () => { pad.honk = 1; });
+  bindTap('btn-color', () => net.sendCommand('color'));
+  bindTap('btn-cam', () => net.sendCommand('cam'));
+  bindTap('dp-up', () => net.sendCommand('reset'));
+  bindTap('dp-left', () => net.sendCommand('car', -1));
+  bindTap('dp-right', () => net.sendCommand('car', 1));
+  bindTap('dp-down', () => toggleSound());
+
+  /* steering invert (stick + tilt) */
+  bindTap('btn-invert', () => {
+    set.invert = !set.invert;
+    const b = $('btn-invert');
+    if (b) {
+      b.classList.toggle('active', set.invert);
+      b.textContent = set.invert ? 'STEER: INVERTED' : 'STEER: NORMAL';
+    }
+    if (navigator.vibrate) navigator.vibrate(15);
   });
 
-  /* ---------------- sound toggle (game screen plays it) ---------------- */
+  /* --------------------------- sound toggle --------------------------- */
+  let soundOn = true;
   function toggleSound() {
     soundOn = !soundOn;
-    $('btn-sound').textContent = 'SOUND: ' + (soundOn ? 'ON' : 'OFF');
-    $('btn-sound').classList.toggle('on', soundOn);
-    sendCmd('sound', soundOn ? 1 : 0);
-    flash('Sound ' + (soundOn ? 'on' : 'off'));
+    net.sendCommand('sound', soundOn ? 1 : 0);
+    const b = $('btn-sound');
+    if (b) b.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+    const d = $('dp-down');
+    if (d) d.classList.toggle('off', !soundOn);
+    if (soundOn && navigator.vibrate) navigator.vibrate(20);
   }
-  $('btn-sound').addEventListener('click', toggleSound);
-  $('btn-sound').classList.add('on');
+  bindTap('btn-sound', toggleSound);
 
-  /* ---------------- visuals / misc ---------------- */
-  function renderSteer() {
-    var arrowHint = document.querySelector('.tp-label');
-    if (arrowHint && !tiltMode) {
-      arrowHint.style.color = input.s > 0.15 ? 'var(--gold)' :
-                              input.s < -0.15 ? 'var(--gold)' : 'rgba(255,255,255,0.38)';
-    }
-    if (tiltMode) steerVisual.set(input.s * 0.9, 0);
+  /* ------------------------------ touchpad ------------------------------ */
+  const tp = $('touchpad');
+  if (tp) {
+    let tStart = 0, tMoved = false;
+    tp.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      capture(tp, e);
+      tStart = performance.now();
+      tMoved = false;
+      tp.classList.add('active');
+      const r = tp.getBoundingClientRect();
+      let lastX = e.clientX;
+      const move = (ev) => {
+        const dx = ev.clientX - lastX;
+        lastX = ev.clientX;
+        if (Math.abs(ev.clientX - e.clientX) > 18) tMoved = true;
+        if (!pad.tilt) pad.steer = clamp(pad.steer + (dx / r.width) * 2.4, -1, 1);
+      };
+      const up = (ev) => {
+        release(tp, ev);
+        tp.removeEventListener('pointermove', move);
+        tp.removeEventListener('pointerup', up);
+        tp.removeEventListener('pointercancel', up);
+        tp.classList.remove('active');
+        const quick = performance.now() - tStart < 260;
+        if (quick && !tMoved) pad.honk = 1;
+        if (!pad.tilt) pad.steer = 0;
+      };
+      tp.addEventListener('pointermove', move);
+      tp.addEventListener('pointerup', up);
+      tp.addEventListener('pointercancel', up);
+    });
+    tp.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  function requestWakeLock() {
-    if ('wakeLock' in navigator) {
-      navigator.wakeLock.request('screen').catch(function () {});
-    }
-    var el = document.documentElement;
-    if (el.requestFullscreen && !document.fullscreenElement) {
-      el.requestFullscreen().catch(function () {});
+  /* ------------------------------- tilt mode ------------------------------- */
+  const tiltBtn = $('btn-mode');
+  const tiltRow = $('tilt-row');
+  const tiltMeter = $('tilt-meter-fill');
+  const rotateHint = $('rotate-hint');
+  let tiltBase = null;
+
+  function screenAngle() {
+    if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
+    if (typeof window.orientation === 'number') return window.orientation;
+    return 0;
+  }
+
+  function handleTilt(e) {
+    if (!pad.tilt) return;
+    const g = e.gamma || 0;          // left/right tilt (device frame)
+    const b = e.beta || 0;           // front/back
+    if (tiltBase === null) tiltBase = { g: g, b: b };
+    // in landscape the device frame's gamma flips sign relative to the screen
+    const angle = ((screenAngle() % 360) + 360) % 360;
+    const flipped = (angle === 270 || angle === 90) ? -1 : 1;
+    let tiltSteer = (g - tiltBase.g) / 22;
+    tiltSteer = clamp(tiltSteer * flipped * (set.invert ? -1 : 1) * set.gain, -1, 1);
+    pad.steer = tiltSteer;
+    if (tiltMeter) {
+      tiltMeter.style.width = Math.round((tiltSteer * 0.5 + 0.5) * 100) + '%';
     }
   }
 
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      input.s = 0; input.th = 0; input.br = 0; input.b = false; input.hb = false; input.lk = 0;
-      steerVisual.set(0, 0);
-      lookVisual.set(0, 0);
+  async function enableTilt() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') {
+          if (rotateHint) {
+            rotateHint.hidden = false;
+            rotateHint.textContent = 'Motion permission denied — use the left stick.';
+          }
+          return;
+        }
+      }
+      pad.tilt = true;
+      tiltBase = null;
+      window.addEventListener('deviceorientation', handleTilt);
+      if (tiltBtn) { tiltBtn.classList.add('active'); tiltBtn.textContent = 'TILT: ON'; }
+      if (tiltRow) tiltRow.hidden = false;
+      if (rotateHint) { rotateHint.hidden = false; rotateHint.textContent = 'Tilt mode — turn the phone left/right to steer'; }
+      setTimeout(() => { if (rotateHint && pad.tilt) rotateHint.hidden = true; }, 2600);
+    } catch (err) {
+      if (rotateHint) {
+        rotateHint.hidden = false;
+        rotateHint.textContent = 'Tilt unavailable on this device — use the stick.';
+      }
     }
+  }
+  function disableTilt() {
+    pad.tilt = false;
+    pad.steer = 0;
+    window.removeEventListener('deviceorientation', handleTilt);
+    if (tiltBtn) { tiltBtn.classList.remove('active'); tiltBtn.textContent = 'TILT MODE'; }
+    if (tiltRow) tiltRow.hidden = true;
+    if (tiltMeter) tiltMeter.style.width = '50%';
+  }
+  if (tiltBtn) tiltBtn.addEventListener('click', () => { pad.tilt ? disableTilt() : enableTilt(); });
+
+  const calBtn = $('btn-calibrate');
+  if (calBtn) calBtn.addEventListener('click', () => {
+    tiltBase = null;
+    if (navigator.vibrate) navigator.vibrate(15);
   });
-  window.addEventListener('blur', function () {
-    input.th = 0; input.br = 0; input.b = false; input.hb = false;
-  });
-  window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-  renderSteer();
+  const gainInput = $('tilt-gain');
+  if (gainInput) gainInput.addEventListener('input', () => {
+    set.gain = clamp(parseFloat(gainInput.value) || 1, 0.4, 2);
+  });
+
+  /* -------------------------------- rumble -------------------------------- */
+  function flashScreen() {
+    const f = $('flash');
+    if (!f) return;
+    f.classList.add('show');
+    setTimeout(() => f.classList.remove('show'), 160);
+  }
+  function shakeStick() {
+    const wheel = $('stick-l');
+    if (!wheel) return;
+    wheel.classList.remove('shake');
+    void wheel.offsetWidth;
+    wheel.classList.add('shake');
+  }
+
+  /* --------------------------- stay awake --------------------------- */
+  let wakeLock = null;
+  async function requestWake() {
+    try {
+      if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (err) { /* not supported / dismissed */ }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWake();
+  });
+
+  /* --------------------------- rotate hint --------------------------- */
+  function checkOrient() {
+    if (!rotateHint || pad.tilt) return;
+    const show = window.innerHeight > window.innerWidth && window.innerWidth < 900;
+    rotateHint.hidden = !show;
+  }
+  window.addEventListener('resize', checkOrient);
+  window.addEventListener('orientationchange', () => setTimeout(checkOrient, 250));
+  checkOrient();
 })();
